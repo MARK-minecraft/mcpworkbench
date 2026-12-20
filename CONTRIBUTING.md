@@ -27,7 +27,7 @@ dotnet run --project src\McpWorkbench.App
 
 - 提交信息使用祈使句，写明模块与目的（例如 `runtime: handle session expiry for Streamable HTTP`）。
 - PR 请描述：改动内容、验证方式（贴出 `dotnet test` 结果）、是否影响审计事件 / 数据库迁移 / 导出格式。
-- 涉及新传输、新宿主或导出 schema 的改动，请同步更新 `README.md`、`CHANGELOG.md` 与 `site/docs.html`。
+- 涉及新传输、新宿主或导出 schema 的改动，请同步更新 `README.md`、`CHANGELOG.md` 与 `docs/docs.html`。
 - 新增数据库迁移必须幂等、向前兼容，并补充迁移测试。
 
 ## 发布流程（维护者）

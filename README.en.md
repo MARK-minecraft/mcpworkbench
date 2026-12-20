@@ -6,10 +6,10 @@ A local MCP (Model Context Protocol) configuration and runtime workbench: bring 
 
 - Stack: .NET 8 + WPF (WPF-UI Fluent) + CommunityToolkit.Mvvm; SQLite (WAL) + Dapper + hand-written migrations; Windows Job Objects for process hosting; DPAPI (CurrentUser) for secrets.
 - Default data directory: `%LOCALAPPDATA%\McpWorkbench\` (`workbench.db`, `logs\`, `backups\exports\`, `updates\`); override with the `MCPWB_DATA_DIR` environment variable or the `--data-dir <dir>` argument (`mcpwb-bridge.exe` accepts `--data-dir` too).
-- Static website and docs live in [`site/`](site/index.html) (plus English pages in [`site/en/`](site/en/index.html)); ready for GitHub Pages.
+- Static website and docs live in [`docs/`](docs/index.html) (plus English pages in [`docs/en/`](docs/en/index.html)); ready for GitHub Pages.
 - Out of scope (not implemented): cloud sync, multi-user, remote deployment, full sandbox.
 
-> The desktop UI and most documents are in Simplified Chinese. This README and the English website (`site/en/`) cover the same feature set in English.
+> The desktop UI and most documents are in Simplified Chinese. This README and the English website (`docs/en/`) cover the same feature set in English.
 
 ## Download & install
 
@@ -147,7 +147,7 @@ mcpwb-bridge --server <serverId> [--data-dir <dir>]
 ## Website, docs & open-source repo
 
 ```
-site/                         static site (no build step; ready for GitHub Pages)
+docs/                         static site (no build step; ready for GitHub Pages)
 ├─ index.html                 landing page (zh): features, transports, security, download, updates
 ├─ docs.html                  docs (zh): install, import, transports, security, export, update, build
 ├─ en/                        English versions of the landing page and docs
@@ -163,7 +163,7 @@ LICENSE (MIT) · CHANGELOG.md · CONTRIBUTING.md · SECURITY.md
 
 - **Enable the site**: repository Settings → Pages → Source: branch `main`, folder `/site`.
 - **Cut a release**: `git tag v1.0.1 && git push --tags`. The workflow restores the signing certificate from secrets `SIGNING_PFX_BASE64` and `SIGNING_PFX_PASSWORD`; without them it skips signing and warns.
-- **Repository URLs**: the project lives at `https://github.com/MARK-minecraft/mcpworkbench` and the docs site at `https://mark-minecraft.github.io/mcpworkbench/`; links across `site/` (both languages), this README and the issue templates all point there. `release.yml` reads the current repository dynamically, and the default `-UpdateBaseUrl` / `-AboutUrl` in `publish.ps1` point at this repository’s Releases. If you rename or transfer the repository later, replace those two URLs globally.
+- **Repository URLs**: the project lives at `https://github.com/MARK-minecraft/mcpworkbench` and the docs site at `https://mark-minecraft.github.io/mcpworkbench/`; links across `docs/` (both languages), this README and the issue templates all point there. `release.yml` reads the current repository dynamically, and the default `-UpdateBaseUrl` / `-AboutUrl` in `publish.ps1` point at this repository’s Releases. If you rename or transfer the repository later, replace those two URLs globally.
 
 ## Repository layout
 
@@ -181,7 +181,7 @@ McpWorkbench.sln
 │  └─ TestHost               helper that verifies process-tree reclamation on forced kill
 ├─ installer/Product.wxs     WiX 4 per-user MSI
 ├─ scripts/publish.ps1       publish script (build, sign, MSI, zip, updates.json, SHA256SUMS.txt)
-├─ site/                     static website & docs
+├─ docs/                     static website & docs
 └─ .github/                  CI / release workflows and issue templates
 ```
 
