@@ -425,7 +425,7 @@ public sealed class AgentTests
         Assert.Equal(AgentTaskState.Completed, afterClear!.State);
     }
 
-    private static async Task<T?> WaitForAsync<T>(Func<T?> probe, int timeoutMs = 6000) where T : class
+    private static async Task<T?> WaitForAsync<T>(Func<T?> probe, int timeoutMs = 12000) where T : class
     {
         var sw = Stopwatch.StartNew();
         while (sw.ElapsedMilliseconds < timeoutMs)

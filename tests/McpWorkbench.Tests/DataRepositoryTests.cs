@@ -28,7 +28,7 @@ public class DataRepositoryTests
         var count = await conn.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM schema_migrations");
         Assert.Equal(1, count);
         var journal = await conn.ExecuteScalarAsync<string>("PRAGMA journal_mode");
-        Assert.Equal("wal", journal.ToLowerInvariant());
+        Assert.Equal("wal", journal!.ToLowerInvariant());
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public class DataRepositoryTests
     }
 
     [Fact]
-    public async Task Dpapi_protector_roundtrip_and_randomized()
+    public void Dpapi_protector_roundtrip_and_randomized()
     {
         var p = new DpapiSecretProtector();
         var c1 = p.Protect("my-secret-value");
