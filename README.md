@@ -6,7 +6,7 @@
 
 - 技术栈：.NET 8 + WPF（WPF-UI Fluent）+ CommunityToolkit.Mvvm；SQLite（WAL）+ Dapper + 手写迁移；Windows JobObject 进程托管；DPAPI（CurrentUser）加密机密。
 - 默认数据目录：`%LOCALAPPDATA%\McpWorkbench\`（`workbench.db`、`logs\`、`backups\exports\`、`updates\`）；可用环境变量 `MCPWB_DATA_DIR` 或启动参数 `--data-dir <目录>` 覆盖（`mcpwb-bridge.exe` 同样支持 `--data-dir`）。
-- 官网与文档静态站点位于 [`docs/`](docs/index.html)（可直接启用 GitHub Pages）。
+- 官网与文档已启用 GitHub Pages（<https://mark-minecraft.github.io/mcpworkbench/>）：**英文为默认首页**（`docs/index.html`、`docs/docs.html`），中文位于 `docs/zh/`。
 - 不在范围内（未实现）：云同步、多用户、远程部署、完整沙箱。
 
 ## 下载与安装
@@ -145,10 +145,10 @@ mcpwb-bridge --server <服务Id> [--data-dir <目录>]
 ## 官网、文档与开源仓库
 
 ```
-docs/                         静态官网（无构建依赖，可直接 GitHub Pages）
-├─ index.html                 落地页：功能、传输、安全、下载、更新
-├─ docs.html                  完整文档：安装、导入、传输、安全、导出、更新、构建
-├─ en/                        英文版落地页与文档（index.html / docs.html）
+docs/                         静态官网（无构建依赖，GitHub Pages 源目录）
+├─ index.html                 英文落地页（默认首页）：功能、传输、安全、下载、更新
+├─ docs.html                  英文完整文档：安装、导入、传输、安全、导出、更新、构建
+├─ zh/                        中文版落地页与文档（index.html / docs.html）
 ├─ styles.css                 全站样式
 └─ .nojekyll                  跳过 Jekyll 处理
 .github/
@@ -179,7 +179,7 @@ McpWorkbench.sln
 │  └─ TestHost               验证强杀宿主回收进程树的辅助程序
 ├─ installer/Product.wxs     WiX 4 perUser MSI
 ├─ scripts/publish.ps1       发布脚本（构建、签名、MSI、zip、updates.json、SHA256SUMS.txt）
-├─ docs/                     官网与文档静态站点
+├─ docs/                     官网与文档站点（英文默认 + zh/ 中文；GitHub Pages 源）
 └─ .github/                  CI / Release 工作流与 Issue 模板
 ```
 

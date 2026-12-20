@@ -6,10 +6,10 @@ A local MCP (Model Context Protocol) configuration and runtime workbench: bring 
 
 - Stack: .NET 8 + WPF (WPF-UI Fluent) + CommunityToolkit.Mvvm; SQLite (WAL) + Dapper + hand-written migrations; Windows Job Objects for process hosting; DPAPI (CurrentUser) for secrets.
 - Default data directory: `%LOCALAPPDATA%\McpWorkbench\` (`workbench.db`, `logs\`, `backups\exports\`, `updates\`); override with the `MCPWB_DATA_DIR` environment variable or the `--data-dir <dir>` argument (`mcpwb-bridge.exe` accepts `--data-dir` too).
-- Static website and docs live in [`docs/`](docs/index.html) (plus English pages in [`docs/en/`](docs/en/index.html)); ready for GitHub Pages.
+- The static website and docs are live on GitHub Pages at <https://mark-minecraft.github.io/mcpworkbench/>: **English is the default** at the root (`docs/index.html`, `docs/docs.html`), and Chinese lives under `docs/zh/`.
 - Out of scope (not implemented): cloud sync, multi-user, remote deployment, full sandbox.
 
-> The desktop UI and most documents are in Simplified Chinese. This README and the English website (`docs/en/`) cover the same feature set in English.
+> The desktop UI and most documents are in Simplified Chinese. This README and the English website (`docs/`, the default pages) cover the same feature set in English.
 
 ## Download & install
 
@@ -147,10 +147,10 @@ mcpwb-bridge --server <serverId> [--data-dir <dir>]
 ## Website, docs & open-source repo
 
 ```
-docs/                         static site (no build step; ready for GitHub Pages)
-├─ index.html                 landing page (zh): features, transports, security, download, updates
-├─ docs.html                  docs (zh): install, import, transports, security, export, update, build
-├─ en/                        English versions of the landing page and docs
+docs/                         static site (no build step; GitHub Pages source)
+├─ index.html                 English landing page (default): features, transports, security, download, updates
+├─ docs.html                  English docs: install, import, transports, security, export, update, build
+├─ zh/                        Chinese versions of the landing page and docs (index.html / docs.html)
 ├─ styles.css                 shared stylesheet
 └─ .nojekyll                  skip Jekyll processing
 .github/
@@ -181,7 +181,7 @@ McpWorkbench.sln
 │  └─ TestHost               helper that verifies process-tree reclamation on forced kill
 ├─ installer/Product.wxs     WiX 4 per-user MSI
 ├─ scripts/publish.ps1       publish script (build, sign, MSI, zip, updates.json, SHA256SUMS.txt)
-├─ docs/                     static website & docs
+├─ docs/                     static website & docs (English at root + zh/ Chinese; GitHub Pages source)
 └─ .github/                  CI / release workflows and issue templates
 ```
 

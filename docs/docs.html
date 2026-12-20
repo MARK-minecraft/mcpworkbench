@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>文档 · McpWorkbench</title>
-  <meta name="description" content="McpWorkbench 文档：安装与卸载、快速开始、导入规则、stdio / SSE / Streamable HTTP 传输、安全与风险模型、测试台、快照、导出与托管桥接、自动更新、构建与源码。">
+  <title>Docs · McpWorkbench</title>
+  <meta name="description" content="McpWorkbench documentation: install and uninstall, quick start, import rules, stdio / SSE / Streamable HTTP transports, security and risk model, test bench, snapshots, export and managed bridge, auto-update, build and source.">
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F6CBD'/%3E%3Cpath d='M16 44V20h7l9 13 9-13h7v24h-7V31l-9 12-9-12v13z' fill='%23fff'/%3E%3C/svg%3E">
 </head>
@@ -16,11 +16,11 @@
       <span>McpWorkbench</span>
     </a>
     <nav class="nav">
-      <a href="index.html#features">功能</a>
-      <a href="index.html#transports">传输</a>
-      <a href="index.html#download">下载</a>
-      <a href="docs.html">文档</a>
-      <a href="en/docs.html">English</a>
+      <a href="index.html#features">Features</a>
+      <a href="index.html#transports">Transports</a>
+      <a href="index.html#download">Download</a>
+      <a href="docs.html">Docs</a>
+      <a href="zh/docs.html">中文</a>
       <a class="gh" href="https://github.com/MARK-minecraft/mcpworkbench" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </div>
@@ -28,310 +28,310 @@
 
 <div class="wrap doc-wrap">
   <aside class="doc-toc">
-    <strong>文档目录</strong>
-    <a href="#overview">概览与数据目录</a>
-    <a href="#install">安装与卸载</a>
-    <a href="#quickstart">快速开始</a>
-    <a href="#import">导入与冲突处理</a>
-    <a href="#transports">传输：stdio / SSE / Streamable HTTP</a>
-    <a href="#security">安全与风险模型</a>
-    <a href="#testbench">测试台与批量校验</a>
-    <a href="#snapshot">快照与回滚</a>
-    <a href="#export">导出与托管桥接</a>
-    <a href="#update">自动更新与代码签名</a>
-    <a href="#build">构建、测试与发布</a>
-    <a href="#limits">已知限制</a>
+    <strong>Contents</strong>
+    <a href="#overview">Overview &amp; data directory</a>
+    <a href="#install">Install &amp; uninstall</a>
+    <a href="#quickstart">Quick start</a>
+    <a href="#import">Import &amp; conflicts</a>
+    <a href="#transports">Transports: stdio / SSE / Streamable HTTP</a>
+    <a href="#security">Security &amp; risk model</a>
+    <a href="#testbench">Test bench &amp; batch validation</a>
+    <a href="#snapshot">Snapshots &amp; rollback</a>
+    <a href="#export">Export &amp; managed bridge</a>
+    <a href="#update">Auto-update &amp; code signing</a>
+    <a href="#build">Build, test &amp; release</a>
+    <a href="#limits">Known limitations</a>
   </aside>
 
   <main class="doc">
-    <h1>McpWorkbench 文档</h1>
-    <p class="doc-sub">版本 1.0.0 · 适用于 Windows 10 1809+ / Windows 11（x64）· 文档随仓库一同开源，欢迎提交 PR 修订。</p>
+    <h1>McpWorkbench documentation</h1>
+    <p class="doc-sub">Version 1.0.0 · for Windows 10 1809+ / Windows 11 (x64) · docs live in the repository and are open to PRs.</p>
 
     <section id="overview">
-      <h2>概览与数据目录</h2>
-      <p>McpWorkbench 是一个本地优先的 MCP（Model Context Protocol）配置与运行时工作台。它把 Claude Desktop、Cursor、VS Code、Windsurf 等宿主里的 MCP 服务配置收进一个 SQLite 主库，提供加密存储、风险确认、进程托管、真实握手测试、快照回滚与确定性的单向导出。</p>
+      <h2>Overview &amp; data directory</h2>
+      <p>McpWorkbench is a local-first configuration and runtime workbench for MCP (Model Context Protocol). It pulls MCP server configs from Claude Desktop, Cursor, VS Code and Windsurf into one SQLite vault and adds encrypted storage, risk gates, process supervision, real handshake testing, snapshot rollback and deterministic one-way export.</p>
       <ul>
-        <li>技术栈：.NET 8 + WPF（WPF-UI Fluent）+ CommunityToolkit.Mvvm；SQLite（WAL）+ Dapper + 手写迁移；Windows JobObject 进程托管；DPAPI（CurrentUser）加密机密。</li>
-        <li>默认离线：除在“设置 → 软件更新”里主动点击检查更新外，应用不发起任何网络请求；测试与校验只连接你配置的服务。</li>
-        <li>数据目录默认 <code>%LOCALAPPDATA%\McpWorkbench\</code>，可用环境变量 <code>MCPWB_DATA_DIR</code> 或启动参数 <code>--data-dir &lt;目录&gt;</code> 覆盖；<code>mcpwb-bridge.exe</code> 同样支持 <code>--data-dir</code>。</li>
+        <li>Stack: .NET 8 + WPF (WPF-UI Fluent) + CommunityToolkit.Mvvm; SQLite (WAL) + Dapper + hand-written migrations; Windows Job Objects for process hosting; DPAPI (CurrentUser) for secrets.</li>
+        <li>Offline by default: apart from the “Check for updates” action in Settings, the app makes no network requests; tests and validation only connect to servers you configured.</li>
+        <li>Default data directory: <code>%LOCALAPPDATA%\McpWorkbench\</code>, overridable with the <code>MCPWB_DATA_DIR</code> environment variable or the <code>--data-dir &lt;dir&gt;</code> argument; <code>mcpwb-bridge.exe</code> accepts <code>--data-dir</code> too.</li>
       </ul>
       <pre><code>%LOCALAPPDATA%\McpWorkbench\
-├─ workbench.db                  SQLite 主库（WAL，busy_timeout，外键级联）
+├─ workbench.db                  SQLite vault (WAL, busy_timeout, foreign-key cascades)
 ├─ logs\
-│  ├─ workbench.log              应用与领域日志（已脱敏）
-│  ├─ audit-export.jsonl         导出审计（独立 JSONL，不写主库）
-│  ├─ update.log                 更新应用日志（--apply-update）
-│  ├─ testbench\                 测试台协议帧与 stderr 探针日志
-│  └─ bridge\                    桥接日志、各服务脱敏 stderr
-├─ backups\exports\&lt;host&gt;\        导出前的旧文件备份
-└─ updates\                      暂存的更新包与解压后的 payload</code></pre>
-      <div class="callout">主库表：<code>servers</code>、<code>server_env</code>、<code>server_risks</code>、<code>snapshots</code>、<code>export_targets</code>、<code>validation_runs</code>、<code>validation_items</code>、<code>tool_cache</code>、<code>audit_logs</code>、<code>app_settings</code>、<code>schema_migrations</code>。</div>
+│  ├─ workbench.log              App and domain logs (redacted)
+│  ├─ audit-export.jsonl         Export audit (separate JSONL, never writes the vault)
+│  ├─ update.log                 Update applier log (--apply-update)
+│  ├─ testbench\                 Test bench protocol frames and stderr probe logs
+│  └─ bridge\                    Bridge logs and per-server redacted stderr
+├─ backups\exports\&lt;host&gt;\        Backups of previous exported files
+└─ updates\                      Staged update packages and extracted payloads</code></pre>
+      <div class="callout">Vault tables: <code>servers</code>, <code>server_env</code>, <code>server_risks</code>, <code>snapshots</code>, <code>export_targets</code>, <code>validation_runs</code>, <code>validation_items</code>, <code>tool_cache</code>, <code>audit_logs</code>, <code>app_settings</code>, <code>schema_migrations</code>.</div>
     </section>
 
     <section id="install">
-      <h2>安装与卸载</h2>
-      <h3>安装包（MSI，推荐）</h3>
-      <p>从 <a href="https://github.com/MARK-minecraft/mcpworkbench/releases/latest" target="_blank" rel="noopener">Releases</a> 下载 <code>McpWorkbenchSetup.msi</code> 双击安装。MSI 为按用户安装（perUser），安装到 <code>%LOCALAPPDATA%\Programs\McpWorkbench</code>，无需管理员权限，并创建开始菜单快捷方式。</p>
-      <pre><code># 静默安装
+      <h2>Install &amp; uninstall</h2>
+      <h3>Installer (MSI, recommended)</h3>
+      <p>Download <code>McpWorkbenchSetup.msi</code> from <a href="https://github.com/MARK-minecraft/mcpworkbench/releases/latest" target="_blank" rel="noopener">Releases</a> and run it. The MSI is a per-user install to <code>%LOCALAPPDATA%\Programs\McpWorkbench</code>; no administrator rights are needed, and a Start menu shortcut is created.</p>
+      <pre><code># silent install
 msiexec /i McpWorkbenchSetup.msi /qn
 
-# 静默卸载（也可在 设置 → 应用 中卸载）
+# silent uninstall (or use Settings → Apps)
 msiexec /x McpWorkbenchSetup.msi /qn</code></pre>
-      <h3>便携版（zip）</h3>
-      <p>下载 <code>McpWorkbench-&lt;版本&gt;-win-x64.zip</code> 解压，得到两个自包含单文件可执行程序（无需 .NET 运行时）：</p>
+      <h3>Portable build (zip)</h3>
+      <p>Download <code>McpWorkbench-&lt;version&gt;-win-x64.zip</code> and unzip it. You get two self-contained single-file executables (no .NET runtime needed):</p>
       <table>
-        <thead><tr><th>文件</th><th>说明</th></tr></thead>
+        <thead><tr><th>File</th><th>Purpose</th></tr></thead>
         <tbody>
-          <tr><td><code>McpWorkbench.exe</code></td><td>桌面工作台</td></tr>
-          <tr><td><code>mcpwb-bridge.exe</code></td><td>托管模式代理桥，必须与 <code>McpWorkbench.exe</code> 位于同一目录（导出配置写入的桥接路径即应用所在目录）</td></tr>
+          <tr><td><code>McpWorkbench.exe</code></td><td>Desktop workbench</td></tr>
+          <tr><td><code>mcpwb-bridge.exe</code></td><td>Managed-mode proxy bridge; must sit in the same folder as <code>McpWorkbench.exe</code> (exported configs point at the bridge in the app folder)</td></tr>
         </tbody>
       </table>
-      <h3>校验下载</h3>
-      <pre><code># 1. 对照 SHA256SUMS.txt
+      <h3>Verify your download</h3>
+      <pre><code># 1. compare with SHA256SUMS.txt
 Get-FileHash .\McpWorkbenchSetup.msi -Algorithm SHA256
 
-# 2. 若 Release 已签名，检查签名者
+# 2. if the release is signed, check the signer
 Get-AuthenticodeSignature .\publish\McpWorkbench.exe |
   Format-List Status, SignerCertificate</code></pre>
-      <div class="callout warn">未签名的构建在首次运行时会触发 SmartScreen“Windows 已保护你的电脑”。全新签名证书还需要积累信誉；请只从本仓库 Releases 下载并核对哈希。</div>
-      <h3>升级</h3>
-      <p>MSI 使用固定 UpgradeCode 与 <code>MajorUpgrade</code>：直接安装新版本 MSI 即可原位升级并保留你的数据目录。或者在应用内使用自动更新（见 <a href="#update">自动更新</a>）。</p>
+      <div class="callout warn">Unsigned builds trigger SmartScreen’s “Windows protected your PC” on first run. Even a fresh signing certificate needs time to build reputation. Download only from this repository’s Releases and verify the hashes.</div>
+      <h3>Upgrading</h3>
+      <p>The MSI uses a fixed UpgradeCode with <code>MajorUpgrade</code>: installing a newer MSI upgrades in place and keeps your data directory. Alternatively use the in-app auto-update (see <a href="#update">Auto-update</a>).</p>
     </section>
 
     <section id="quickstart">
-      <h2>快速开始</h2>
+      <h2>Quick start</h2>
       <ol>
-        <li>启动 McpWorkbench，左侧导航共 7 页：概览、服务器、测试台、快照中心、导出中心、审计日志、设置。</li>
-        <li>进入“服务器”，点击“导入”，扫描本机已知宿主配置，或粘贴一段 JSON。</li>
-        <li>逐条确认导入计划（新增 / 跳过 / 覆盖 / 改名），在一个事务内写入主库。</li>
-        <li>打开“测试台”，选中服务，点击“连接”：真实执行 <code>initialize → tools/list → tools/call</code>，协议帧与 stderr 分离展示。</li>
-        <li>在“导出中心”新增导出目标（主机类型、输出路径、兼容或托管模式），先预览差异与警告，再执行导出。</li>
+        <li>Launch McpWorkbench. The left navigation has 7 pages: Overview, Servers, Test bench, Snapshots, Export, Audit log, Settings.</li>
+        <li>Go to Servers, click Import, then scan local host configs or paste some JSON.</li>
+        <li>Review the import plan item by item (add / skip / overwrite / rename); it is committed to the vault in a single transaction.</li>
+        <li>Open the Test bench, select a server and click Connect: it really runs <code>initialize → tools/list → tools/call</code>, with protocol frames and stderr in separate panes.</li>
+        <li>In Export, add an export target (host type, output path, compatibility or managed mode), preview the diff and warnings, then export.</li>
       </ol>
-      <p>高风险服务在启用、导出、调用工具前会弹出风险确认并写审计。建议在批量改动前到“快照中心”打一份全量快照。</p>
+      <p>High-risk servers require an explicit confirmation before enabling, exporting or calling tools, and each confirmation is audited. Take a full snapshot before batch changes.</p>
     </section>
 
     <section id="import">
-      <h2>导入与冲突处理</h2>
-      <p>导入来源：扫描本机已知宿主配置文件（只读），或直接粘贴 JSON 文本。JSON 允许 <code>//</code>、<code>/* */</code> 注释与尾逗号。</p>
-      <h3>识别格式</h3>
+      <h2>Import &amp; conflicts</h2>
+      <p>Sources: scan known local host config files (read-only), or paste JSON text. JSON may contain <code>//</code> and <code>/* */</code> comments and trailing commas.</p>
+      <h3>Recognized shapes</h3>
       <ul>
-        <li><code>mcpServers</code> 根对象：Claude Desktop、Cursor、Windsurf；</li>
-        <li><code>servers</code> 根对象：VS Code（条目可带 <code>type</code>）；</li>
-        <li>条目字段：<code>command</code>、<code>args</code>、<code>env</code>、<code>cwd</code>、<code>url</code>/<code>serverUrl</code>、<code>headers</code>、<code>type</code>。</li>
+        <li><code>mcpServers</code> root object: Claude Desktop, Cursor, Windsurf;</li>
+        <li><code>servers</code> root object: VS Code (entries may carry <code>type</code>);</li>
+        <li>entry fields: <code>command</code>, <code>args</code>, <code>env</code>, <code>cwd</code>, <code>url</code>/<code>serverUrl</code>, <code>headers</code>, <code>type</code>.</li>
       </ul>
-      <h3>传输类型判定</h3>
+      <h3>Transport inference</h3>
       <table>
-        <thead><tr><th>输入</th><th>判定</th></tr></thead>
+        <thead><tr><th>Input</th><th>Result</th></tr></thead>
         <tbody>
-          <tr><td><code>type</code> 为 <code>stdio</code> 或存在 <code>command</code></td><td>stdio</td></tr>
-          <tr><td><code>type</code> 为 <code>sse</code>，或仅 <code>url</code> 且路径（去尾斜杠）以 <code>/sse</code> 结尾</td><td>SSE（旧版远程）</td></tr>
-          <tr><td><code>type</code> 为 <code>http</code> / <code>https</code> / <code>streamable-http</code> / <code>streamable_http</code> / <code>streamablehttp</code>，或仅 <code>url</code> 且不以上述形态结尾</td><td>Streamable HTTP</td></tr>
-          <tr><td>远程条目缺少 URL，或 URL 不是 http/https</td><td>缺 URL 报错；非 http/https 给出警告</td></tr>
+          <tr><td><code>type</code> is <code>stdio</code>, or <code>command</code> is present</td><td>stdio</td></tr>
+          <tr><td><code>type</code> is <code>sse</code>, or only <code>url</code> is given and its path (minus trailing slash) ends with <code>/sse</code></td><td>SSE (legacy remote)</td></tr>
+          <tr><td><code>type</code> is <code>http</code> / <code>https</code> / <code>streamable-http</code> / <code>streamable_http</code> / <code>streamablehttp</code>, or only <code>url</code> is given and does not end with <code>/sse</code></td><td>Streamable HTTP</td></tr>
+          <tr><td>Remote entry without URL, or URL not http/https</td><td>Missing URL is an error; non-http/https URL is a warning</td></tr>
         </tbody>
       </table>
-      <h3>机密识别</h3>
-      <p>键名或值命中机密特征（如 <code>TOKEN</code>、<code>SECRET</code>、<code>KEY</code>、<code>PASSWORD</code>、<code>AUTHORIZATION</code>、<code>API_KEY</code> 等）的环境变量与请求头会被标记为机密，落库时用 DPAPI 加密，界面只显示末 4 位。</p>
-      <h3>冲突逐条处置</h3>
+      <h3>Secret detection</h3>
+      <p>Env vars and headers whose key or value matches secret patterns (such as <code>TOKEN</code>, <code>SECRET</code>, <code>KEY</code>, <code>PASSWORD</code>, <code>AUTHORIZATION</code>, <code>API_KEY</code>) are marked as secrets: DPAPI-encrypted at rest, and only the last 4 characters are shown in the UI.</p>
+      <h3>Per-item conflict resolution</h3>
       <table>
-        <thead><tr><th>策略</th><th>行为</th></tr></thead>
+        <thead><tr><th>Strategy</th><th>Behavior</th></tr></thead>
         <tbody>
-          <tr><td>跳过</td><td>不导入该条目</td></tr>
-          <tr><td>覆盖</td><td>沿用原 Id 与创建时间，更新配置、环境变量与风险标签</td></tr>
-          <tr><td>改名</td><td>保留后缀区分并生成新 Id，作为新服务导入</td></tr>
+          <tr><td>Skip</td><td>Do not import the entry</td></tr>
+          <tr><td>Overwrite</td><td>Keep the original Id and creation time; update config, env vars and risk tags</td></tr>
+          <tr><td>Rename</td><td>Keep a distinguishing suffix and generate a new Id; imported as a new server</td></tr>
         </tbody>
       </table>
     </section>
 
     <section id="transports">
-      <h2>传输：stdio / SSE / Streamable HTTP</h2>
+      <h2>Transports: stdio / SSE / Streamable HTTP</h2>
       <table>
-        <thead><tr><th>能力</th><th>stdio</th><th>SSE（旧版）</th><th>Streamable HTTP</th></tr></thead>
+        <thead><tr><th>Aspect</th><th>stdio</th><th>SSE (legacy)</th><th>Streamable HTTP</th></tr></thead>
         <tbody>
-          <tr><td>定位</td><td>本机子进程</td><td>兼容旧协议</td><td>远程主流（MCP 2025-03-26 / 2025-06-18）</td></tr>
-          <tr><td>连接方式</td><td>匿名管道 + 挂起启动 + JobObject + 恢复线程</td><td>GET 事件流取 <code>endpoint</code>，再 POST 消息</td><td>向单一端点 POST JSON-RPC</td></tr>
-          <tr><td>响应形态</td><td>每行一条 JSON-RPC</td><td><code>message</code> 事件</td><td><code>Content-Type</code> 为 JSON 或 <code>text/event-stream</code></td></tr>
-          <tr><td>会话与协议版本</td><td>—</td><td>—</td><td>保存 <code>Mcp-Session-Id</code> 并在后续请求回传；协商后附带 <code>MCP-Protocol-Version</code></td></tr>
-          <tr><td>关闭</td><td>Job 关闭连带回收进程树</td><td>取消读取并释放响应</td><td>尽力发送 <code>DELETE</code> 终止会话</td></tr>
+          <tr><td>Role</td><td>Local child process</td><td>Legacy protocol compatibility</td><td>Modern remote (MCP 2025-03-26 / 2025-06-18)</td></tr>
+          <tr><td>Connection</td><td>Anonymous pipes + suspended start + Job Object + thread resume</td><td>GET event stream for <code>endpoint</code>, then POST messages</td><td>POST JSON-RPC to a single endpoint</td></tr>
+          <tr><td>Response</td><td>One JSON-RPC message per line</td><td><code>message</code> events</td><td>JSON or <code>text/event-stream</code> according to <code>Content-Type</code></td></tr>
+          <tr><td>Session &amp; version</td><td>—</td><td>—</td><td>Stores <code>Mcp-Session-Id</code> and replays it; sends <code>MCP-Protocol-Version</code> once negotiated</td></tr>
+          <tr><td>Close</td><td>Job close reclaims the process tree</td><td>Cancels the read and disposes the response</td><td>Best-effort <code>DELETE</code> to terminate the session</td></tr>
         </tbody>
       </table>
-      <h3>Streamable HTTP 客户端行为</h3>
+      <h3>Streamable HTTP client behavior</h3>
       <ul>
-        <li>请求头固定包含 <code>Accept: application/json, text/event-stream</code>，并合并服务配置的自定义请求头（机密在发送时才解密）。</li>
-        <li>响应为 JSON 时直接按单条消息处理；响应为 SSE 时按 <code>event:</code> / <code>data:</code> 解析，支持多行 <code>data</code> 拼接，事件流中夹带的 <code>notifications/progress</code> 等通知照常进入通知事件。</li>
-        <li>收到当前请求 id 的响应即结束该次读取，不等待服务器关闭流。</li>
-        <li><code>202 Accepted</code> 表示通知或客户端响应已被受理（无正文）。</li>
-        <li>非 2xx 响应会读取错误正文（截断 300 字并脱敏）写入异常信息；<code>404</code> 提示“会话已失效，请重新连接”。</li>
-        <li>禁用自动重定向（307/308 重放 POST 可能丢失会话头）。默认不主动开启 GET 服务端推送流。</li>
+        <li>Requests always carry <code>Accept: application/json, text/event-stream</code> and merge the server’s custom headers (secrets are decrypted only when sending).</li>
+        <li>A JSON response is handled as a single message; an SSE response is parsed via <code>event:</code> / <code>data:</code>, including multi-line <code>data</code> concatenation. Notifications such as <code>notifications/progress</code> interleaved in the stream are still delivered as notification events.</li>
+        <li>Reading the stream ends as soon as the response for the current request id arrives; it does not wait for the server to close the stream.</li>
+        <li><code>202 Accepted</code> means the notification or client response was accepted (no body).</li>
+        <li>Non-2xx responses have their body read (truncated to 300 chars and scrubbed) into the exception; <code>404</code> reports “session expired, please reconnect”.</li>
+        <li>Automatic redirects are disabled (a 307/308 replay of a POST could drop the session header). The GET server-push stream is not opened proactively.</li>
       </ul>
-      <div class="callout">测试台的探针会把失败分为 <code>Ok / SpawnFailed / HandshakeFailed / Timeout</code> 四态，Streamable HTTP 与 SSE 的连接错误归入 <code>HandshakeFailed</code>，超时归入 <code>Timeout</code>。</div>
+      <div class="callout">The probe classifies results as <code>Ok / SpawnFailed / HandshakeFailed / Timeout</code>. Connection failures for Streamable HTTP and SSE count as <code>HandshakeFailed</code>; timeouts count as <code>Timeout</code>.</div>
     </section>
 
     <section id="security">
-      <h2>安全与风险模型</h2>
-      <h3>风险评分</h3>
+      <h2>Security &amp; risk model</h2>
+      <h3>Risk scoring</h3>
       <table>
-        <thead><tr><th>标签</th><th>权重</th><th>触发条件</th></tr></thead>
+        <thead><tr><th>Tag</th><th>Weight</th><th>Trigger</th></tr></thead>
         <tbody>
-          <tr><td><code>LocalCommand</code></td><td>1</td><td>stdio 服务会执行本地命令</td></tr>
-          <tr><td><code>FileAccess</code></td><td>2</td><td>参数或工作目录涉及文件系统路径</td></tr>
-          <tr><td><code>NetworkAccess</code></td><td>1</td><td>SSE / Streamable HTTP 远程传输，或参数含 URL / 网络命令</td></tr>
-          <tr><td><code>SecretEnv</code></td><td>1</td><td>配置了机密环境变量；配置了机密请求头额外 +1</td></tr>
+          <tr><td><code>LocalCommand</code></td><td>1</td><td>stdio server runs a local command</td></tr>
+          <tr><td><code>FileAccess</code></td><td>2</td><td>Arguments or working directory reference filesystem paths</td></tr>
+          <tr><td><code>NetworkAccess</code></td><td>1</td><td>SSE / Streamable HTTP remote transport, or arguments contain URLs / network commands</td></tr>
+          <tr><td><code>SecretEnv</code></td><td>1</td><td>Secret env vars configured; secret request headers add +1 more</td></tr>
         </tbody>
       </table>
-      <p>总分 ≤1 为低风险，=2 为中风险，≥3 为高风险。高风险服务在启用、导出、调用工具前需要显式确认并写审计。</p>
-      <h3>机密保护</h3>
+      <p>Total ≤1 is low, =2 medium, ≥3 high. High-risk servers require explicit confirmation and an audit entry before enabling, exporting or calling tools.</p>
+      <h3>Secret protection</h3>
       <ul>
-        <li>环境变量值与机密请求头的值以 DPAPI（CurrentUser）密文存于 <code>value_encrypted</code>；其他元数据（名称、命令、URL 等）为明文。</li>
-        <li>快照保存全量规范化 JSON 时机密保持密文，回滚后重新导出与回滚前逐字节一致。</li>
-        <li>界面、预览、快照差异、日志、审计、探针 stderr 摘要均不出现明文，只显示末 4 位（掩码样式可在设置切换 <code>dots_tail</code> 或 <code>tail_only</code>）。</li>
+        <li>Env var values and secret header values are stored DPAPI (CurrentUser) encrypted in <code>value_encrypted</code>; other metadata (name, command, URL) is plain text.</li>
+        <li>Snapshots keep secrets encrypted inside the normalized JSON; after rollback, re-export matches pre-rollback bytes exactly.</li>
+        <li>UI, previews, snapshot diffs, logs, audit and stderr probe excerpts never show plaintext — only the last 4 characters (switch between <code>dots_tail</code> and <code>tail_only</code> mask styles in Settings).</li>
       </ul>
-      <h3>边界</h3>
+      <h3>Boundaries</h3>
       <div class="callout warn">
-        McpWorkbench 不是沙箱：stdio 服务以当前用户权限运行，风险评级只是提示与确认闸门。主库依赖 Windows 账户隔离保护，同一账户下的其他程序可以读取。完整说明见仓库 <a href="https://github.com/MARK-minecraft/mcpworkbench/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>。
+        McpWorkbench is not a sandbox: stdio servers run with your user privileges and the risk rating is a prompt gate, not an enforcement boundary. The vault relies on Windows account isolation; other programs running as the same user can read it. Full notes in <a href="https://github.com/MARK-minecraft/mcpworkbench/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>.
       </div>
     </section>
 
     <section id="testbench">
-      <h2>测试台与批量校验</h2>
+      <h2>Test bench &amp; batch validation</h2>
       <ul>
-        <li>“测试台”对选中服务发起真实连接：stdio 走子进程 + 行帧 JSON-RPC；SSE 走事件流；Streamable HTTP 走 POST。执行 <code>initialize → notifications/initialized → tools/list</code>（支持 cursor 分页），选择工具后填写 JSON 参数调用 <code>tools/call</code>。</li>
-        <li>协议帧时间线与 stderr 探针分开记录到 <code>logs\testbench\</code>，并在界面分栏展示；断开或切换页面自动断开。</li>
-        <li>“批量校验”固定 4 路并发，逐服务记录 <code>ok / spawn_failed / handshake_failed / timeout</code>，结果落入 <code>validation_runs / validation_items</code> 并驱动服务器列表状态灯。</li>
-        <li>超时在“设置”中配置（测试台超时、批量校验超时）。</li>
+        <li>The Test bench opens a real connection to the selected server: stdio via child process + line-delimited JSON-RPC, SSE via event stream, Streamable HTTP via POST. It runs <code>initialize → notifications/initialized → tools/list</code> (cursor pagination supported), then lets you pick a tool, fill JSON arguments and call <code>tools/call</code>.</li>
+        <li>Protocol frames and stderr are written separately under <code>logs\testbench\</code> and shown in split panes; disconnecting or navigating away disconnects automatically.</li>
+        <li>Batch validation runs with a fixed concurrency of 4 and records <code>ok / spawn_failed / handshake_failed / timeout</code> per server into <code>validation_runs / validation_items</code>, driving the status lights in the server list.</li>
+        <li>Timeouts (test bench and batch validation) are configured in Settings.</li>
       </ul>
     </section>
 
     <section id="snapshot">
-      <h2>快照与回滚</h2>
-      <p>“快照中心”可创建全量快照（服务、环境变量密文、风险标签、启停、策略名单），选择两个快照对比时机密自动掩码显示。</p>
-      <p>回滚前会自动再打一份快照；回滚后所有表状态与所选快照一致，随后重新导出的配置与回滚前逐字节一致。</p>
+      <h2>Snapshots &amp; rollback</h2>
+      <p>Snapshots capture full normalized state (servers, encrypted env vars, risk tags, enabled flags, policy lists). Comparing two snapshots masks secrets automatically.</p>
+      <p>A rollback first takes another snapshot; afterwards every table matches the chosen snapshot and re-exported configs are byte-for-byte identical to before the rollback.</p>
     </section>
 
     <section id="export">
-      <h2>导出与托管桥接</h2>
-      <h3>单向导出流程</h3>
+      <h2>Export &amp; managed bridge</h2>
+      <h3>One-way export pipeline</h3>
       <ol>
-        <li>只读仓储读取启用中的服务（导出服务在类型层面只依赖只读接口）；</li>
-        <li>主机适配器生成目标格式；</li>
-        <li>确定性 JSON：键排序、固定缩进、末尾换行；</li>
-        <li>写临时文件并 <code>Flush(true)</code>，再用 <code>File.Replace</code>/<code>File.Move</code> 原子替换，旧文件备份到 <code>backups\exports\&lt;host&gt;\</code>。</li>
+        <li>A read-only repository loads enabled servers (the export service only depends on read-only interfaces at the type level);</li>
+        <li>the host adapter produces the target format;</li>
+        <li>deterministic JSON: sorted keys, fixed indentation, trailing newline;</li>
+        <li>write a temp file and <code>Flush(true)</code>, then atomically replace with <code>File.Replace</code>/<code>File.Move</code>; the old file is backed up to <code>backups\exports\&lt;host&gt;\</code>.</li>
       </ol>
       <ul>
-        <li>若现有文件与新内容逐字节相同则跳过（幂等）；保留目标文件中不归本工具管理的未知键。</li>
-        <li>导出全程不写主库，审计只追加到 <code>logs\audit-export.jsonl</code>。</li>
-        <li>高风险服务导出前必须确认；停用目标或损坏的现有 JSON 会被拒绝并写审计。</li>
+        <li>If the existing file is byte-identical to the new content, it is skipped (idempotent); unknown keys that the tool does not manage are preserved.</li>
+        <li>Export never writes the vault; audit goes only to <code>logs\audit-export.jsonl</code>.</li>
+        <li>High-risk servers must be confirmed before export; disabled targets or malformed existing JSON are rejected and audited.</li>
       </ul>
-      <h3>主机适配器差异</h3>
+      <h3>Host adapter differences</h3>
       <table>
-        <thead><tr><th>宿主</th><th>根键</th><th>stdio 条目</th><th>SSE 条目</th><th>Streamable HTTP 条目</th></tr></thead>
+        <thead><tr><th>Host</th><th>Root key</th><th>stdio entry</th><th>SSE entry</th><th>Streamable HTTP entry</th></tr></thead>
         <tbody>
-          <tr><td>Claude Desktop</td><td><code>mcpServers</code></td><td>command / args / env / cwd（无 type）</td><td><code>url</code>（无 type）</td><td><code>url</code>（无 type）</td></tr>
+          <tr><td>Claude Desktop</td><td><code>mcpServers</code></td><td>command / args / env / cwd (no type)</td><td><code>url</code> (no type)</td><td><code>url</code> (no type)</td></tr>
           <tr><td>Cursor</td><td><code>mcpServers</code></td><td><code>type: "stdio"</code></td><td><code>type: "sse"</code> + <code>url</code></td><td><code>type: "http"</code> + <code>url</code></td></tr>
           <tr><td>VS Code</td><td><code>servers</code></td><td><code>type: "stdio"</code></td><td><code>type: "sse"</code> + <code>url</code></td><td><code>type: "http"</code> + <code>url</code></td></tr>
-          <tr><td>Windsurf</td><td><code>mcpServers</code></td><td>command / args / env / cwd（无 type）</td><td><code>serverUrl</code>（无 type）</td><td><code>serverUrl</code>（无 type）</td></tr>
+          <tr><td>Windsurf</td><td><code>mcpServers</code></td><td>command / args / env / cwd (no type)</td><td><code>serverUrl</code> (no type)</td><td><code>serverUrl</code> (no type)</td></tr>
         </tbody>
       </table>
-      <h3>兼容模式与托管模式</h3>
+      <h3>Compatibility mode vs. managed mode</h3>
       <ul>
-        <li><b>兼容模式：</b>写出真实命令、参数、环境变量（明文）与 cwd。</li>
-        <li><b>托管模式：</b>stdio 服务只写 <code>command = &lt;应用目录&gt;\mcpwb-bridge.exe</code> 与 <code>args = ["--server","&lt;id&gt;"]</code>，真实命令与机密由桥接在运行时从主库读取并解密。SSE 与 Streamable HTTP 远程服务没有本地子进程，托管模式下仍导出直连地址并给出警告。</li>
+        <li><b>Compatibility mode:</b> writes the real command, arguments, env vars (plain text) and cwd.</li>
+        <li><b>Managed mode:</b> stdio servers are written as <code>command = &lt;app folder&gt;\mcpwb-bridge.exe</code> and <code>args = ["--server","&lt;id&gt;"]</code>; the bridge loads the real command and decrypts secrets from the vault at runtime. SSE and Streamable HTTP servers have no local child process, so managed mode still exports the direct URL and emits a warning.</li>
       </ul>
-      <h3>代理桥 mcpwb-bridge.exe</h3>
-      <pre><code>mcpwb-bridge --server &lt;服务Id&gt; [--data-dir &lt;目录&gt;]</code></pre>
+      <h3>Proxy bridge mcpwb-bridge.exe</h3>
+      <pre><code>mcpwb-bridge --server &lt;serverId&gt; [--data-dir &lt;dir&gt;]</code></pre>
       <ul>
-        <li>从主库读取并解密服务配置，用 JobObject 启动真实服务，在宿主与子进程之间双向透传协议帧（stdout 只输出协议帧）。</li>
-        <li><code>tools/call</code> 按服务的工具 allow / deny 名单拦截，拒绝时返回 JSON-RPC 错误 <code>-32003</code>（原因 <code>deny_list</code> 或 <code>not_in_allow_list</code>）。</li>
-        <li>审计事件写入主库：<code>bridge.start / bridge.handshake / bridge.tool_call / bridge.tool_result / bridge.tool_denied / bridge.exit / bridge.error</code>。</li>
-        <li>stderr 脱敏后追加到 <code>logs\bridge\&lt;服务Id&gt;.stderr.log</code>；桥接被强杀时 Job 关闭会连带终止真实服务进程树。</li>
+        <li>Loads and decrypts the server config from the vault, starts the real server inside a Job Object, and relays protocol frames in both directions (stdout carries protocol frames only).</li>
+        <li><code>tools/call</code> is checked against the server’s tool allow/deny lists; rejections return JSON-RPC error <code>-32003</code> (reason <code>deny_list</code> or <code>not_in_allow_list</code>).</li>
+        <li>Audit events are written to the vault: <code>bridge.start / bridge.handshake / bridge.tool_call / bridge.tool_result / bridge.tool_denied / bridge.exit / bridge.error</code>.</li>
+        <li>Redacted stderr is appended to <code>logs\bridge\&lt;serverId&gt;.stderr.log</code>; if the bridge is force-killed, closing the Job terminates the real server’s process tree.</li>
       </ul>
     </section>
 
     <section id="update">
-      <h2>自动更新与代码签名</h2>
-      <h3>更新清单 updates.json</h3>
+      <h2>Auto-update &amp; code signing</h2>
+      <h3>Update manifest updates.json</h3>
       <pre><code>{
   "version": "1.0.1",
-  "notes": "修复若干问题",
+  "notes": "Bug fixes",
   "publishedAt": "2026-12-20T14:38:24+08:00",
   "url": "https://github.com/MARK-minecraft/mcpworkbench/releases/latest/download/McpWorkbench-1.0.1-win-x64.zip",
   "sha256": "a5e491d31cba7aee9e9d3ac5a75f1790…",
   "size": 105617371
 }</code></pre>
-      <p>发布脚本会生成 <code>updates.json</code>、更新包 zip（含 <code>McpWorkbench.exe</code> 与 <code>mcpwb-bridge.exe</code>）与 <code>SHA256SUMS.txt</code>。在 GitHub Release 场景下，请把 <code>-UpdateBaseUrl</code> 设为 <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/releases/latest/download</code>。</p>
-      <h3>应用内更新步骤</h3>
+      <p>The publish script generates <code>updates.json</code>, the update zip (containing <code>McpWorkbench.exe</code> and <code>mcpwb-bridge.exe</code>) and <code>SHA256SUMS.txt</code>. For GitHub Releases, set <code>-UpdateBaseUrl</code> to <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/releases/latest/download</code>.</p>
+      <h3>In-app update steps</h3>
       <ol>
-        <li>在“设置 → 软件更新”填写更新源地址（<code>updates.json</code> 的完整 URL，仅允许 https；回环地址可用 http 供本地测试），随主库 <code>app_settings.update_feed_url</code> 保存。</li>
-        <li>点击“检查更新”：比较版本、显示新版本说明；同版本或更低版本不提示更新。</li>
-        <li>点击“下载并安装更新”并确认：下载到 <code>%LOCALAPPDATA%\McpWorkbench\updates\</code>，流式计算 SHA-256 并校验大小与哈希，解压到暂存目录（要求含两个 exe），删除 zip。</li>
-        <li>启动暂存目录里的 <code>McpWorkbench.exe --apply-update &lt;payloadDir&gt; &lt;installDir&gt; &lt;pid&gt;</code>，当前进程退出。新进程等待旧进程退出（最多 30 秒），逐文件复制为 <code>.new</code> 后原子改名并带重试，随后重启工作台，日志写入 <code>logs\update.log</code>。</li>
+        <li>In Settings → Software update, enter the feed URL (full URL of <code>updates.json</code>; https only, http allowed for loopback during local tests). It is saved in <code>app_settings.update_feed_url</code>.</li>
+        <li>Click “Check for updates”: versions are compared and release notes shown; same or older versions do not prompt.</li>
+        <li>Click “Download and install update” and confirm: the zip is downloaded to <code>%LOCALAPPDATA%\McpWorkbench\updates\</code>, SHA-256 is computed while streaming and both size and hash are verified, it is extracted to a staging folder (must contain both exes), and the zip is deleted.</li>
+        <li>The staged <code>McpWorkbench.exe --apply-update &lt;payloadDir&gt; &lt;installDir&gt; &lt;pid&gt;</code> is launched and the current process exits. The new process waits for the old one to exit (up to 30 seconds), copies each file to <code>.new</code>, atomically renames with retries, then restarts the workbench; logs go to <code>logs\update.log</code>.</li>
       </ol>
-      <div class="callout warn">更新器信任更新清单与 https 通道。请只填写你控制的更新源；MSI 安装与便携版会更新到当前运行程序所在目录，若当前目录不可写会失败并记录日志。</div>
-      <h3>代码签名（发布脚本钩子）</h3>
-      <pre><code># 使用 PFX（口令取 -CertPassword 或环境变量 MCPWB_PFX_PASSWORD）
+      <div class="callout warn">The updater trusts the manifest and the https channel. Only point it at a feed you control. The MSI install and the portable build both update the folder of the currently running exe; if that folder is not writable, the update fails and is logged.</div>
+      <h3>Code signing (publish script hooks)</h3>
+      <pre><code># Using a PFX (password from -CertPassword or MCPWB_PFX_PASSWORD)
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1 `
   -CertPfx C:\certs\mcpworkbench.pfx -CertPassword $env:PFX_PASS `
   -UpdateBaseUrl https://github.com/MARK-minecraft/mcpworkbench/releases/latest/download
 
-# 或使用证书存储中的指纹
+# Or a thumbprint from the certificate store
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1 `
   -CertThumbprint 0123456789ABCDEF0123456789ABCDEF01234567</code></pre>
-      <p>脚本按“两个 exe → 构建 MSI → MSI”的顺序调用 <code>signtool</code>（SHA-256 摘要 + RFC 3161 时间戳，默认 <code>http://timestamp.digicert.com</code>）；未提供证书时跳过并打印警告。CI 发布工作流读取仓库 secrets <code>SIGNING_PFX_BASE64</code> 与 <code>SIGNING_PFX_PASSWORD</code> 还原 PFX。</p>
+      <p>The script signs both exes, builds the MSI, then signs the MSI, using <code>signtool</code> (SHA-256 digest + RFC 3161 timestamp, default <code>http://timestamp.digicert.com</code>). Without a certificate it skips signing and prints a warning. The CI release workflow restores the PFX from repository secrets <code>SIGNING_PFX_BASE64</code> and <code>SIGNING_PFX_PASSWORD</code>.</p>
     </section>
 
     <section id="build">
-      <h2>构建、测试与发布</h2>
-      <pre><code># 还原并构建
+      <h2>Build, test &amp; release</h2>
+      <pre><code># restore and build
 dotnet build McpWorkbench.sln
 
-# 运行桌面应用（开发态）
+# run the desktop app (dev)
 dotnet run --project src\McpWorkbench.App
 
-# 回归测试（59 个用例，含 Streamable HTTP、更新器、桥接 E2E、JobObject 强杀、导出幂等）
+# regression tests (59 cases incl. Streamable HTTP, updater, bridge E2E, Job Object kill, idempotent export)
 dotnet test tests\McpWorkbench.Tests\McpWorkbench.Tests.csproj
 
-# 发布到 publish\：两个自包含单文件 + MSI + zip + updates.json + SHA256SUMS.txt
+# publish to publish\: two self-contained exes + MSI + zip + updates.json + SHA256SUMS.txt
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1</code></pre>
-      <h3>发布参数</h3>
+      <h3>Publish parameters</h3>
       <table>
-        <thead><tr><th>参数</th><th>默认</th><th>说明</th></tr></thead>
+        <thead><tr><th>Parameter</th><th>Default</th><th>Purpose</th></tr></thead>
         <tbody>
-          <tr><td><code>-Configuration</code></td><td><code>Release</code></td><td>构建配置</td></tr>
-          <tr><td><code>-Runtime</code></td><td><code>win-x64</code></td><td>目标运行时</td></tr>
-          <tr><td><code>-Version</code></td><td>读 csproj <code>&lt;Version&gt;</code></td><td>写入程序集与产物文件名</td></tr>
-          <tr><td><code>-UpdateBaseUrl</code></td><td>占位示例域名</td><td><code>updates.json</code> 中下载地址前缀</td></tr>
-          <tr><td><code>-AboutUrl</code></td><td>GitHub 占位</td><td>写入 MSI 的 <code>ARPURLINFOABOUT</code></td></tr>
-          <tr><td><code>-CertPfx</code> / <code>-CertPassword</code> / <code>-CertThumbprint</code> / <code>-TimestampUrl</code></td><td>—</td><td>代码签名选项</td></tr>
-          <tr><td><code>-SkipInstaller</code></td><td>否</td><td>跳过 MSI 与更新包，仅产出两个 exe（签名流程不变）</td></tr>
+          <tr><td><code>-Configuration</code></td><td><code>Release</code></td><td>Build configuration</td></tr>
+          <tr><td><code>-Runtime</code></td><td><code>win-x64</code></td><td>Target runtime</td></tr>
+          <tr><td><code>-Version</code></td><td>csproj <code>&lt;Version&gt;</code></td><td>Written into assemblies and artifact names</td></tr>
+          <tr><td><code>-UpdateBaseUrl</code></td><td>placeholder example host</td><td>Download URL prefix in <code>updates.json</code></td></tr>
+          <tr><td><code>-AboutUrl</code></td><td>GitHub placeholder</td><td>MSI <code>ARPURLINFOABOUT</code></td></tr>
+          <tr><td><code>-CertPfx</code> / <code>-CertPassword</code> / <code>-CertThumbprint</code> / <code>-TimestampUrl</code></td><td>—</td><td>Code-signing options</td></tr>
+          <tr><td><code>-SkipInstaller</code></td><td>no</td><td>Skip MSI and update package, only produce the two exes (signing still applies)</td></tr>
         </tbody>
       </table>
-      <p>构建 MSI 需要 WiX 4（脚本会在缺少 <code>.tools\wix.exe</code> 时自动 <code>dotnet tool install --tool-path .tools wix --version 4.0.6</code>）。</p>
-      <h3>仓库结构</h3>
+      <p>Building the MSI requires WiX 4; if <code>.tools\wix.exe</code> is missing the script runs <code>dotnet tool install --tool-path .tools wix --version 4.0.6</code> automatically.</p>
+      <h3>Repository layout</h3>
       <pre><code>McpWorkbench.sln
 ├─ src/
-│  ├─ McpWorkbench.Core      领域模型、风险与掩码、导入规划、快照、导出、更新服务
-│  ├─ McpWorkbench.Data      SQLite 连接与迁移、Dapper 仓储、DPAPI 保护器、JSONL 导出审计
-│  ├─ McpWorkbench.Runtime   JobObject/进程托管、stdio / SSE / Streamable HTTP 客户端、探针、批量校验
-│  ├─ McpWorkbench.Bridge    托管模式代理桥（mcpwb-bridge.exe）
-│  └─ McpWorkbench.App       WPF + Fluent 界面（7 页 + 5 对话框）
+│  ├─ McpWorkbench.Core      domain models, risk &amp; masking, import planning, snapshots, export, update service
+│  ├─ McpWorkbench.Data      SQLite connection &amp; migrations, Dapper repositories, DPAPI protector, JSONL export audit
+│  ├─ McpWorkbench.Runtime   Job Objects / process hosting, stdio / SSE / Streamable HTTP clients, probe, batch validation
+│  ├─ McpWorkbench.Bridge    managed-mode proxy bridge (mcpwb-bridge.exe)
+│  └─ McpWorkbench.App       WPF + Fluent UI (7 pages + 5 dialogs)
 ├─ tests/
-│  ├─ McpWorkbench.Tests     59 个 xUnit 测试
-│  ├─ MockMcpServer          可配置的真实 stdio / SSE mock MCP 服务
-│  └─ TestHost               验证强杀宿主回收进程树的辅助程序
-├─ installer/Product.wxs     WiX 4 perUser MSI 定义
-├─ scripts/publish.ps1       发布脚本（构建、签名、MSI、zip、updates.json、SHA256SUMS.txt）
-├─ docs/                     官网与文档静态站点（可直接部署到 GitHub Pages）
-└─ .github/                  CI / Release 工作流与 Issue 模板</code></pre>
+│  ├─ McpWorkbench.Tests     59 xUnit tests
+│  ├─ MockMcpServer          configurable real stdio / SSE mock MCP server
+│  └─ TestHost               helper that verifies process-tree reclamation on forced kill
+├─ installer/Product.wxs     WiX 4 per-user MSI definition
+├─ scripts/publish.ps1       build, sign, MSI, zip, updates.json, SHA256SUMS.txt
+├─ docs/                     static website &amp; docs (English at root + zh/ Chinese; GitHub Pages source)
+└─ .github/                  CI / release workflows and issue templates</code></pre>
     </section>
 
     <section id="limits">
-      <h2>已知限制</h2>
+      <h2>Known limitations</h2>
       <ul>
-        <li>仅支持 Windows x64；不支持云同步、多用户、远程部署与完整沙箱。</li>
-        <li>主库仅加密机密字段，其余元数据明文存储，依赖 Windows 账户隔离。</li>
-        <li>Streamable HTTP 不主动开启 GET 服务端推送流；只处理请求-响应与响应流中的通知。</li>
-        <li>自动更新信任更新清单与 https 通道，不验证更新包签名（若需要可改为发布已签名的 zip 并由企业策略校验）。</li>
-        <li>未签名的构建会触发 SmartScreen；签名的 OV / EV 证书与信誉需由发布者自行准备。</li>
-        <li>界面文案与文档以简体中文为主，未做多语言。</li>
+        <li>Windows x64 only; no cloud sync, multi-user, remote deployment or full sandbox.</li>
+        <li>Only secret fields are encrypted in the vault; other metadata is plain text and relies on Windows account isolation.</li>
+        <li>Streamable HTTP does not proactively open the GET server-push stream; it handles request/response and notifications inside response streams.</li>
+        <li>Auto-update trusts the manifest and https channel and does not verify signatures on the update zip (switch to signed zips validated by enterprise policy if you need that).</li>
+        <li>Unsigned builds trigger SmartScreen; OV / EV certificates and their reputation must be supplied by the publisher.</li>
+        <li>The UI and docs are primarily Simplified Chinese, with an English website and README; no further localizations yet.</li>
       </ul>
     </section>
   </main>
@@ -341,15 +341,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1</code></
   <div class="wrap foot-grid">
     <div>
       <a class="brand" href="index.html"><span class="logo">M</span><span>McpWorkbench</span></a>
-      <p class="foot-note">本地优先的 MCP 配置与运行时工作台。代码以 MIT 许可证开源。</p>
+      <p class="foot-note">A local-first workbench for MCP configuration and runtime. Open source under the MIT license.</p>
     </div>
     <div class="foot-links">
-      <a href="index.html#download">下载</a>
-      <a href="en/docs.html">English</a>
+      <a href="index.html#download">Download</a>
       <a href="https://github.com/MARK-minecraft/mcpworkbench" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/MARK-minecraft/mcpworkbench/blob/main/CHANGELOG.md" target="_blank" rel="noopener">更新日志</a>
-      <a href="https://github.com/MARK-minecraft/mcpworkbench/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">参与贡献</a>
-      <a href="https://github.com/MARK-minecraft/mcpworkbench/blob/main/SECURITY.md" target="_blank" rel="noopener">安全说明</a>
+      <a href="https://github.com/MARK-minecraft/mcpworkbench/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+      <a href="https://github.com/MARK-minecraft/mcpworkbench/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a>
+      <a href="https://github.com/MARK-minecraft/mcpworkbench/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+      <a href="zh/docs.html">中文</a>
     </div>
   </div>
 </footer>
