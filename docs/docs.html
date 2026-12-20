@@ -6,13 +6,15 @@
   <title>Docs · McpWorkbench</title>
   <meta name="description" content="McpWorkbench documentation: install and uninstall, quick start, import rules, stdio / SSE / Streamable HTTP transports, security and risk model, test bench, snapshots, export and managed bridge, auto-update, build and source.">
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F6CBD'/%3E%3Cpath d='M16 44V20h7l9 13 9-13h7v24h-7V31l-9 12-9-12v13z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
 <body>
 <header class="topbar">
   <div class="wrap nav-wrap">
     <a class="brand" href="index.html">
-      <span class="logo">M</span>
+      <span class="logo"><img src="assets/logo.png" alt="McpWorkbench" width="32" height="32"></span>
       <span>McpWorkbench</span>
     </a>
     <nav class="nav">
@@ -38,6 +40,8 @@
     <a href="#testbench">Test bench &amp; batch validation</a>
     <a href="#snapshot">Snapshots &amp; rollback</a>
     <a href="#export">Export &amp; managed bridge</a>
+    <a href="#agents">Agent board &amp; adapters</a>
+    <a href="#productivity">Templates, command line, language &amp; diagnostics</a>
     <a href="#update">Auto-update &amp; code signing</a>
     <a href="#build">Build, test &amp; release</a>
     <a href="#limits">Known limitations</a>
@@ -45,7 +49,7 @@
 
   <main class="doc">
     <h1>McpWorkbench documentation</h1>
-    <p class="doc-sub">Version 1.0.0 · for Windows 10 1809+ / Windows 11 (x64) · docs live in the repository and are open to PRs.</p>
+    <p class="doc-sub">Version 1.1.0 · for Windows 10 1809+ / Windows 11 (x64) · docs live in the repository and are open to PRs.</p>
 
     <section id="overview">
       <h2>Overview &amp; data directory</h2>
@@ -246,6 +250,50 @@ Get-AuthenticodeSignature .\publish\McpWorkbench.exe |
       </ul>
     </section>
 
+    <section id="agents">
+      <h2>Agent board &amp; adapters</h2>
+      <p>The app runs a local agent daemon that normalizes every source into one task model: <strong>stage</strong> (queued / running / waiting approval / completed / failed) + <strong>latest action</strong> + <strong>elapsed time</strong>. Progress definitions differ between agents, so only these fields are unified.</p>
+      <h3>Sources</h3>
+      <ul>
+        <li><strong>Managed bridge spool</strong>: <code>mcpwb-bridge.exe</code> appends <code>start / progress / tool_start / tool_end / tool_denied / complete</code> events to <code>agents\bridge-events.jsonl</code> (title = server name, tool name, session = bridge process); every bridged <code>tools/call</code> shows up on the board.</li>
+        <li><strong>Hooks receiver</strong> (loopback only, default port <code>47821</code>): <code>POST /hook/{agent}</code>, <code>POST /events?agent=&lt;agent&gt;</code> or <code>POST /events</code> with an <code>agent</code> field; <code>GET /health</code> returns <code>{"ok":true,...}</code>. Accepted payloads include Claude Code hooks (<code>hook_event_name</code>: <code>UserPromptSubmit</code>, <code>PreToolUse</code>, <code>PostToolUse</code>, <code>PermissionRequest</code>, <code>Notification</code>, <code>Stop</code>), Codex notify (<code>agent-turn-complete</code>, <code>thread-id</code>, <code>last-assistant-message</code>), Cursor hooks (<code>beforeShellExecution</code>, <code>afterShellExecution</code>, <code>afterFileEdit</code>, <code>beforeMCPExecution</code>, <code>afterMCPExecution</code>, <code>beforeReadFile</code>, <code>beforeSubmitPrompt</code>, <code>stop</code>) and custom webhooks (<code>agent</code> / <code>event</code> / <code>type</code> / <code>status</code>). Recognized events return HTTP 202 <code>{accepted:true,type,sessionId,agent}</code>; unrecognized payloads return 202 <code>{accepted:false}</code>; oversized bodies (&gt;256 KB) return 413.</li>
+        <li><strong>Log adapters</strong>: incremental JSONL tailers for Claude Code (<code>~/.claude/projects</code>), Codex (<code>~/.codex/sessions</code>), Cursor (<code>%APPDATA%\Cursor\logs</code>, <code>~/.cursor/agents</code>), Gemini CLI (<code>~/.gemini/tmp</code>), Windsurf (<code>~/.codeium/windsurf</code>, <code>~/.windsurf</code>), Cline (<code>%APPDATA%\Code\User\globalStorage\saoudrizwan.claude-dev\tasks</code>), OpenCode (<code>~/.local/share/opencode</code>) and Aider (<code>~/.aider</code>). Missing folders and unparsable lines are ignored.</li>
+        <li><strong>Process fallback</strong>: the daemon periodically checks <code>claude</code>, <code>codex</code>, <code>Cursor</code>, <code>gemini</code>, <code>Windsurf</code> and <code>opencode</code> processes; a live process without recognizable events is shown as “process alive (no log events recognized)” (<code>proc-&lt;pid&gt;</code>) and settles to completed when it exits. Real bridge / hook / log events always win over the fallback.</li>
+      </ul>
+      <h3>Persistence, alerts &amp; control limits</h3>
+      <ul>
+        <li>Normalized events are appended to <code>agents\activity.jsonl</code>; the last 256 KB is replayed at startup. “Clear board” removes sessions and this file only.</li>
+        <li>Entering waiting-approval or failed raises a bottom-right floating card plus an in-window toast; clicking it opens the Agent board. The board refreshes every second.</li>
+        <li>There is no generic pause / approve API: the board can focus the corresponding application window, or terminate a process-fallback session (<code>proc-&lt;pid&gt;</code>) after confirmation.</li>
+      </ul>
+      <h3>Hook example</h3>
+      <pre><code>curl -X POST http://127.0.0.1:47821/hook/claude-code -H "Content-Type: application/json" ^
+  -d "{\"hook_event_name\":\"PermissionRequest\",\"session_id\":\"demo-1\",\"cwd\":\"C:////work////demo//",\"tool_name\":\"Bash\"}"</code></pre>
+    </section>
+
+    <section id="productivity">
+      <h2>Templates, command line, language &amp; diagnostics</h2>
+      <h3>Server templates</h3>
+      <ul>
+        <li>8 built-in templates: filesystem, fetch, time, memory, sequential-thinking, everything, git and remote-http (Streamable HTTP).</li>
+        <li>Servers → <em>From template</em> opens the editor prefilled; the new service is created disabled and assessed by the risk engine until you enable it.</li>
+      </ul>
+      <h3>Command-line quick add</h3>
+      <ul>
+        <li>Servers → <em>Command line</em>: paste one startup command line, parsed with Windows quoting / backslash rules (quoted paths, escaped quotes, empty arguments) into a stdio service draft with live preview; saved disabled.</li>
+      </ul>
+      <h3>Interface language</h3>
+      <ul>
+        <li>Settings → Interface language: follow system / 简体中文 / English. Changing it prompts to restart and takes effect on next start.</li>
+        <li>Source strings remain Simplified Chinese. In English mode an embedded catalog (<code>Localization/en-US.json</code>, exact entries plus <code>{0}</code> templates) translates domain messages, dialogs, bound view-model text, titles, tooltips, tabs and DataGrid headers at runtime; unmatched text is shown as-is.</li>
+      </ul>
+      <h3>Redacted diagnostics report</h3>
+      <ul>
+        <li>Settings → <em>Export redacted diagnostics</em> writes a <code>mcpwb-diagnostics/1</code> JSON file: app version, OS / runtime / architecture / culture / effective language, data directory and database existence / size, server counts, risk distribution, transport counts, snapshot and export target counts, latest validation summary, per-server counts (args, env, secret env, headers, secret headers, tool allow/deny) and export target metadata.</li>
+        <li>Never included: commands, URLs, environment variable values, header values or any secret.</li>
+      </ul>
+    </section>
+
     <section id="update">
       <h2>Auto-update &amp; code signing</h2>
       <h3>Update manifest updates.json</h3>
@@ -331,7 +379,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1</code></
         <li>Streamable HTTP does not proactively open the GET server-push stream; it handles request/response and notifications inside response streams.</li>
         <li>Auto-update trusts the manifest and https channel and does not verify signatures on the update zip (switch to signed zips validated by enterprise policy if you need that).</li>
         <li>Unsigned builds trigger SmartScreen; OV / EV certificates and their reputation must be supplied by the publisher.</li>
-        <li>The UI and docs are primarily Simplified Chinese, with an English website and README; no further localizations yet.</li>
+        <li>The UI ships in Simplified Chinese and English only; other locales fall back to English. Agent adapter formats (hooks / transcripts) may drift between tool versions — unparsable input degrades to the process-alive fallback.</li>
       </ul>
     </section>
   </main>
@@ -340,7 +388,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1</code></
 <footer class="footer">
   <div class="wrap foot-grid">
     <div>
-      <a class="brand" href="index.html"><span class="logo">M</span><span>McpWorkbench</span></a>
+      <a class="brand" href="index.html"><span class="logo"><img src="assets/logo.png" alt="McpWorkbench" width="32" height="32"></span><span>McpWorkbench</span></a>
       <p class="foot-note">A local-first workbench for MCP configuration and runtime. Open source under the MIT license.</p>
     </div>
     <div class="foot-links">

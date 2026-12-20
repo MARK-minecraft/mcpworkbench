@@ -6,13 +6,15 @@
   <title>文档 · McpWorkbench</title>
   <meta name="description" content="McpWorkbench 文档：安装与卸载、快速开始、导入规则、stdio / SSE / Streamable HTTP 传输、安全与风险模型、测试台、快照、导出与托管桥接、自动更新、构建与源码。">
   <link rel="stylesheet" href="../styles.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F6CBD'/%3E%3Cpath d='M16 44V20h7l9 13 9-13h7v24h-7V31l-9 12-9-12v13z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 </head>
 <body>
 <header class="topbar">
   <div class="wrap nav-wrap">
     <a class="brand" href="index.html">
-      <span class="logo">M</span>
+      <span class="logo"><img src="../assets/logo.png" alt="McpWorkbench" width="32" height="32"></span>
       <span>McpWorkbench</span>
     </a>
     <nav class="nav">
@@ -38,6 +40,8 @@
     <a href="#testbench">测试台与批量校验</a>
     <a href="#snapshot">快照与回滚</a>
     <a href="#export">导出与托管桥接</a>
+    <a href="#agents">Agent 看板与适配器</a>
+    <a href="#productivity">模板、命令行、界面语言与诊断报告</a>
     <a href="#update">自动更新与代码签名</a>
     <a href="#build">构建、测试与发布</a>
     <a href="#limits">已知限制</a>
@@ -45,7 +49,7 @@
 
   <main class="doc">
     <h1>McpWorkbench 文档</h1>
-    <p class="doc-sub">版本 1.0.0 · 适用于 Windows 10 1809+ / Windows 11（x64）· 文档随仓库一同开源，欢迎提交 PR 修订。</p>
+    <p class="doc-sub">版本 1.1.0 · 适用于 Windows 10 1809+ / Windows 11（x64）· 文档随仓库一同开源，欢迎提交 PR 修订。</p>
 
     <section id="overview">
       <h2>概览与数据目录</h2>
@@ -246,6 +250,50 @@ Get-AuthenticodeSignature .\publish\McpWorkbench.exe |
       </ul>
     </section>
 
+    <section id="agents">
+      <h2>Agent 看板与适配器</h2>
+      <p>应用内运行本地守护，把所有来源归一为统一任务模型：<strong>阶段</strong>（排队 / 运行中 / 等待确认 / 已完成 / 失败）+ <strong>最近动作</strong> + <strong>用时</strong>。各应用对“进度”的定义不同，因此只统一这些字段。</p>
+      <h3>事件来源</h3>
+      <ul>
+        <li><strong>托管桥事件</strong>：<code>mcpwb-bridge.exe</code> 把 <code>start / progress / tool_start / tool_end / tool_denied / complete</code> 追加到 <code>agents\bridge-events.jsonl</code>（标题为服务名，记录工具名，会话为桥接进程）；经桥转发的每次 <code>tools/call</code> 都会出现在看板。</li>
+        <li><strong>Hooks 接收端口</strong>（仅回环，默认端口 <code>47821</code>）：<code>POST /hook/{agent}</code>、<code>POST /events?agent=&lt;agent&gt;</code>，或 <code>POST /events</code> 并在 JSON 内带 <code>agent</code>；<code>GET /health</code> 返回 <code>{"ok":true,...}</code>。兼容 Claude Code hooks（<code>hook_event_name</code>：<code>UserPromptSubmit</code>、<code>PreToolUse</code>、<code>PostToolUse</code>、<code>PermissionRequest</code>、<code>Notification</code>、<code>Stop</code>）、Codex notify（<code>agent-turn-complete</code>、<code>thread-id</code>、<code>last-assistant-message</code>）、Cursor hooks（<code>beforeShellExecution</code>、<code>afterShellExecution</code>、<code>afterFileEdit</code>、<code>beforeMCPExecution</code>、<code>afterMCPExecution</code>、<code>beforeReadFile</code>、<code>beforeSubmitPrompt</code>、<code>stop</code>）与自定义 webhook（<code>agent</code> / <code>event</code> / <code>type</code> / <code>status</code>）。可识别事件返回 HTTP 202 <code>{accepted:true,type,sessionId,agent}</code>，无法识别返回 202 <code>{accepted:false}</code>，请求体超过 256 KB 返回 413。</li>
+        <li><strong>日志适配器</strong>：增量 JSONL tailer 读取 Claude Code（<code>~/.claude/projects</code>）、Codex（<code>~/.codex/sessions</code>）、Cursor（<code>%APPDATA%\Cursor\logs</code>、<code>~/.cursor/agents</code>）、Gemini CLI（<code>~/.gemini/tmp</code>）、Windsurf（<code>~/.codeium/windsurf</code>、<code>~/.windsurf</code>）、Cline（<code>%APPDATA%\Code\User\globalStorage\saoudrizwan.claude-dev\tasks</code>）、OpenCode（<code>~/.local/share/opencode</code>）与 Aider（<code>~/.aider</code>）；目录不存在或无法解析的行直接忽略。</li>
+        <li><strong>进程兜底</strong>：守护定时扫描 <code>claude</code>、<code>codex</code>、<code>Cursor</code>、<code>gemini</code>、<code>Windsurf</code>、<code>opencode</code> 进程；存活但未识别到日志事件的显示为“进程存活（未识别到日志事件）”（<code>proc-&lt;pid&gt;</code>），退出后收敛为已完成。真实 bridge / hook / log 事件始终优先于进程兜底。</li>
+      </ul>
+      <h3>持久化、提醒与控制边界</h3>
+      <ul>
+        <li>归一事件追加到 <code>agents\activity.jsonl</code>，启动时回放最后 256 KB；“清空看板”只清理会话与该文件。</li>
+        <li>进入等待确认或失败时右下角弹出浮层并在主窗口显示 Toast，点击浮层跳转 Agent 看板；看板每秒自动刷新。</li>
+        <li>暂停 / 批准没有通用接口：看板只能切到对应应用窗口，或对进程兜底会话（<code>proc-&lt;pid&gt;</code>）确认后终止进程。</li>
+      </ul>
+      <h3>Hook 示例</h3>
+      <pre><code>curl -X POST http://127.0.0.1:47821/hook/claude-code -H "Content-Type: application/json" ^
+  -d "{\"hook_event_name\":\"PermissionRequest\",\"session_id\":\"demo-1\",\"cwd\":\"C:////work////demo//",\"tool_name\":\"Bash\"}"</code></pre>
+    </section>
+
+    <section id="productivity">
+      <h2>模板、命令行、界面语言与诊断报告</h2>
+      <h3>服务模板</h3>
+      <ul>
+        <li>内置 8 个模板：filesystem、fetch、time、memory、sequential-thinking、everything、git 与 remote-http（Streamable HTTP）。</li>
+        <li>服务器页“从模板”打开预填的编辑窗口；新服务默认停用并经风险引擎评估，由用户确认后启用。</li>
+      </ul>
+      <h3>命令行快速添加</h3>
+      <ul>
+        <li>服务器页“命令行”：粘贴一行启动命令，按 Windows 引号 / 反斜杠规则解析（带空格路径、转义引号、空参数）为 stdio 服务草稿并实时预览，保存为停用状态。</li>
+      </ul>
+      <h3>界面语言</h3>
+      <ul>
+        <li>设置页“界面语言”：跟随系统 / 简体中文 / English；切换后提示重启，重启生效。</li>
+        <li>源码文案保持简体中文；英文模式下由内嵌目录（<code>Localization/en-US.json</code>，精确匹配 + <code>{0}</code> 模板）在运行时翻译领域消息、对话框、绑定文本、标题、工具提示、标签与表格列头，未命中的文案原样显示。</li>
+      </ul>
+      <h3>脱敏诊断报告</h3>
+      <ul>
+        <li>设置页“导出脱敏诊断报告”生成 <code>mcpwb-diagnostics/1</code> JSON：应用版本，系统 / 运行时 / 架构 / 区域 / 生效语言，数据目录与主库是否存在及大小，服务数量、风险分布、传输分布、快照与导出目标数量、最近校验摘要，逐服务计数（参数、环境变量、机密环境变量、请求头、机密请求头、工具白名单 / 黑名单）与导出目标元数据。</li>
+        <li>不包含：命令、URL、环境变量值、请求头值与任何机密。</li>
+      </ul>
+    </section>
+
     <section id="update">
       <h2>自动更新与代码签名</h2>
       <h3>更新清单 updates.json</h3>
@@ -331,7 +379,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1</code></
         <li>Streamable HTTP 不主动开启 GET 服务端推送流；只处理请求-响应与响应流中的通知。</li>
         <li>自动更新信任更新清单与 https 通道，不验证更新包签名（若需要可改为发布已签名的 zip 并由企业策略校验）。</li>
         <li>未签名的构建会触发 SmartScreen；签名的 OV / EV 证书与信誉需由发布者自行准备。</li>
-        <li>界面文案与文档以简体中文为主，未做多语言。</li>
+        <li>界面仅提供简体中文与 English，其它区域设置回退到英文；各 Agent 的 hooks / 日志格式可能随版本变化，无法解析时退化为“进程存活”兜底状态。</li>
       </ul>
     </section>
   </main>
@@ -340,7 +388,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1</code></
 <footer class="footer">
   <div class="wrap foot-grid">
     <div>
-      <a class="brand" href="index.html"><span class="logo">M</span><span>McpWorkbench</span></a>
+      <a class="brand" href="index.html"><span class="logo"><img src="../assets/logo.png" alt="McpWorkbench" width="32" height="32"></span><span>McpWorkbench</span></a>
       <p class="foot-note">本地优先的 MCP 配置与运行时工作台。代码以 MIT 许可证开源。</p>
     </div>
     <div class="foot-links">

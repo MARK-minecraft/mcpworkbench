@@ -1,8 +1,10 @@
+<p align="center"><img src="docs/assets/logo.png" alt="McpWorkbench logo" width="98" height="98"></p>
+
 # McpWorkbench
 
 简体中文 | [English](README.md)
 
-本地 MCP（Model Context Protocol）配置与运行时工作台：把散落在 Claude Desktop、Cursor、VS Code、Windsurf 里的 MCP 服务配置集中管理，提供风险标注与机密掩码、进程树托管、内置测试台、快照回滚、批量校验、单向导出与审计；同时支持 **Streamable HTTP** 远程传输、**MSI 安装包**、**代码签名钩子**与**应用内自动更新**。全部数据保存在本机，离线可用。
+本地 MCP（Model Context Protocol）配置与运行时工作台：把散落在 Claude Desktop、Cursor、VS Code、Windsurf 里的 MCP 服务配置集中管理，提供风险标注与机密掩码、进程树托管、内置测试台、快照回滚、批量校验、单向导出与审计；同时支持 **Agent 看板**（统一 Claude Code、Codex、Cursor、Gemini CLI、Windsurf、Cline、OpenCode、Aider 与托管桥调用的任务阶段）、**简体中文 / English 界面**、**内置服务模板**、**命令行快速添加**与**脱敏诊断报告**，以及 **Streamable HTTP** 远程传输、**MSI 安装包**、**代码签名钩子**与**应用内自动更新**。全部数据保存在本机，离线可用。
 
 - 技术栈：.NET 8 + WPF（WPF-UI Fluent）+ CommunityToolkit.Mvvm；SQLite（WAL）+ Dapper + 手写迁移；Windows JobObject 进程托管；DPAPI（CurrentUser）加密机密。
 - 默认数据目录：`%LOCALAPPDATA%\McpWorkbench\`（`workbench.db`、`logs\`、`backups\exports\`、`updates\`）；可用环境变量 `MCPWB_DATA_DIR` 或启动参数 `--data-dir <目录>` 覆盖（`mcpwb-bridge.exe` 同样支持 `--data-dir`）。
@@ -42,7 +44,7 @@ dotnet build McpWorkbench.sln
 # 运行桌面应用（开发态）
 dotnet run --project src\McpWorkbench.App
 
-# 回归测试（59 个用例）
+# 回归测试（72 个用例）
 dotnet test tests\McpWorkbench.Tests\McpWorkbench.Tests.csproj
 
 # 发布：两个自包含单文件 + MSI + zip + updates.json + SHA256SUMS.txt → publish\
@@ -59,17 +61,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1 `
 
 ## 界面
 
-左侧导航共 7 页（另含 5 个对话框：确认、风险确认、服务编辑、导入向导、导出目标编辑）：
+左侧导航共 8 页（另含 7 个对话框：确认、风险确认、服务编辑、导入向导、导出目标编辑、模板选择、命令行快速添加）：
 
 | 页面 | 能力 |
 | --- | --- |
 | 概览 | 服务/风险/快照/导出统计（含 stdio / SSE / HTTP 分布）、高风险服务列表、最近审计、最近批量校验 |
-| 服务器 | 搜索与筛选（风险/启用/状态灯）、新建/编辑/删除、批量勾选删除与启用停用、批量校验、导入向导 |
+| 服务器 | 搜索与筛选（风险/启用/状态灯）、新建（空白 / 8 个内置模板 / 粘贴一行命令）/编辑/删除、批量勾选删除与启用停用、批量校验、导入向导 |
 | 测试台 | 对选中服务真实连接：stdio、SSE 或 Streamable HTTP 握手、列工具、选工具填 JSON 参数调用、帧流与 stderr 探针分离查看、断开/切换页面自动断开 |
+| Agent 看板 | 统一展示托管桥、hooks 端口、日志适配器与进程兜底会话：阶段徽标（排队 / 运行中 / 等待确认 / 已完成 / 失败）、最近动作、用时、来源、工具统计、监听状态、筛选、切到应用窗口、终止进程兜底会话、清空看板 |
 | 快照中心 | 创建全量快照、选择两个快照对比（机密掩码显示）、回滚到所选快照 |
 | 导出中心 | 管理导出目标（主机类型、输出路径、启用、兼容/托管模式）、预览差异与警告、执行导出、查看导出审计 |
 | 审计日志 | 主库审计与导出 JSONL 审计分流查看、按级别筛选、刷新 |
-| 设置 | 测试台/批量校验超时、机密掩码样式（实时预览）、数据目录与各文件路径、**软件更新**（更新源、当前版本、检查/下载/安装） |
+| 设置 | 界面语言（跟随系统 / 简体中文 / English，保存后重启生效）、测试台/批量校验超时、机密掩码样式（实时预览）、数据目录与各文件路径、Agent 集成（hooks 地址与监听状态）、导出脱敏诊断报告、**软件更新**（更新源、当前版本、检查/下载/安装） |
 
 ## 关键行为
 
@@ -127,6 +130,28 @@ mcpwb-bridge --server <服务Id> [--data-dir <目录>]
 - 审计事件写入主库：`bridge.start / bridge.handshake / bridge.tool_call / bridge.tool_result / bridge.tool_denied / bridge.exit / bridge.error`。
 - stderr 脱敏后追加到 `logs\bridge\<服务Id>.stderr.log`；桥接被强杀时 Job 关闭会连带终止真实服务进程树。
 
+### Agent 看板与适配器
+
+应用内运行本地守护，把所有来源归一为统一任务模型：**阶段**（排队 / 运行中 / 等待确认 / 已完成 / 失败）+ **最近动作** + **用时**。各应用对“进度”的定义不同，因此只展示这些归一字段。
+
+- **托管桥事件**：`mcpwb-bridge` 把 `start / progress / tool_start / tool_end / tool_denied / complete` 追加到 `agents\bridge-events.jsonl`（标题为服务名，记录工具名，会话为桥接进程），守护实时 tail 该文件，因此每个经桥转发的 `tools/call` 都会出现在看板。
+- **Hooks 接收端口（仅回环）**：`http://127.0.0.1:47821` —— `POST /hook/{agent}` 或 `POST /events?agent=<agent>`（也可 `POST /events` 并在 JSON 内带 `agent`），`GET /health` 探活。兼容 Claude Code hooks（`hook_event_name`：`UserPromptSubmit`、`PreToolUse`、`PostToolUse`、`PermissionRequest`、`Notification`、`Stop` 等）、Codex notify（`agent-turn-complete`、`thread-id`、`last-assistant-message`）、Cursor hooks（`beforeShellExecution`、`afterShellExecution`、`afterFileEdit`、`beforeMCPExecution`、`afterMCPExecution`、`beforeReadFile`、`beforeSubmitPrompt`、`stop`）与自定义 webhook（`agent` / `event` / `type` / `status`）。
+- **日志适配器**：增量 JSONL tailer 读取 Claude Code（`~/.claude/projects`）、Codex（`~/.codex/sessions`）、Cursor（`%APPDATA%\Cursor\logs`、`~/.cursor/agents`）、Gemini CLI（`~/.gemini/tmp`）、Windsurf（`~/.codeium/windsurf`、`~/.windsurf`）、Cline（`%APPDATA%\Code\User\globalStorage\saoudrizwan.claude-dev\tasks`）、OpenCode（`~/.local/share/opencode`）与 Aider（`~/.aider`）；目录不存在或无法识别的行自动忽略。
+- **进程兜底**：守护定时扫描 `claude`、`codex`、`Cursor`、`gemini`、`Windsurf`、`opencode` 进程；存活但未识别到日志事件的显示为“进程存活（未识别到日志事件）”（`proc-<pid>`），退出后收敛为已完成。真实 bridge / hook / log 事件始终优先于进程兜底。
+- **容错与持久化**：损坏的 JSON 行与字段被跳过，无法识别的负载返回 HTTP 202 `{accepted:false}`，解析失败不修改已有会话状态。归一事件追加到 `agents\activity.jsonl`（启动时回放最后 256 KB，重启后看板仍在）；“清空看板”只清理会话与该文件。
+- **提醒与控制边界**：进入等待确认或失败时，右下角弹出浮层提醒并在主窗口显示 Toast，点击浮层跳到 Agent 看板。暂停 / 批准没有通用接口：看板最多只能切到对应应用窗口，以及对进程兜底会话在确认后终止进程（桥接与日志会话没有可控进程）。
+
+### 模板、命令行与诊断报告
+
+- **服务模板**：内置 8 个模板（filesystem、fetch、time、memory、sequential-thinking、everything、git、remote-http）；选择后打开预填的编辑窗口，新服务默认停用并经风险引擎评估，由用户确认后再启用。
+- **命令行快速添加**：粘贴一行启动命令（如 `npx -y @modelcontextprotocol/server-memory "C://Data Dir"`），按 Windows 引号与反斜杠转义规则解析为 stdio 服务草稿（实时预览，默认停用）。
+- **脱敏诊断报告**：设置页“导出脱敏诊断报告”生成 `mcpwb-diagnostics/1` JSON：应用版本、环境、数据目录是否存在及大小、服务数量、风险分布、传输分布、快照与最近校验摘要、逐服务计数（参数、环境变量、机密环境变量、请求头、机密请求头、工具白名单/黑名单）与导出目标；不含命令、URL、环境变量值、请求头值或任何机密。
+
+### 界面语言
+
+- 界面语言可选跟随系统 / 简体中文 / English（`app_settings.language`）；切换后提示重启应用，重启后生效，服务配置、审计与数据不受影响。
+- 源码文案保持简体中文；英文模式下由内嵌目录（`Localization/en-US.json`：精确匹配 + `{0}` 模板）在运行时翻译领域消息、对话框、绑定文本、标题、工具提示、标签与表格列头，未命中的文案原样显示。
+
 ### 自动更新
 
 - 更新清单 `updates.json`（camelCase）：`version`、`notes`、`publishedAt`、`url`、`sha256`、`size`。发布脚本自动生成。
@@ -168,13 +193,13 @@ LICENSE (MIT) · CHANGELOG.md · CONTRIBUTING.md · SECURITY.md
 ```
 McpWorkbench.sln
 ├─ src/
-│  ├─ McpWorkbench.Core      领域模型、风险与掩码、导入规划、快照、导出（适配器/原子写/差异）、更新清单与更新器
+│  ├─ McpWorkbench.Core      领域模型、风险与掩码、导入规划、快照、导出（适配器/原子写/差异）、模板、诊断报告、本地化、Agent 适配器、更新清单与更新器
 │  ├─ McpWorkbench.Data      SQLite 连接与迁移、Dapper 仓储、DPAPI 保护器、JSONL 导出审计
 │  ├─ McpWorkbench.Runtime   JobObject/进程托管、stdio / SSE / Streamable HTTP 客户端、探针、批量校验
 │  ├─ McpWorkbench.Bridge    托管模式代理桥（mcpwb-bridge.exe）
 │  └─ McpWorkbench.App       WPF + Fluent 界面（7 页 + 5 对话框、--apply-update 更新入口）
 ├─ tests/
-│  ├─ McpWorkbench.Tests     59 个 xUnit 测试（数据、导入、风险、运行时、导出、桥接 E2E、Streamable HTTP、更新器）
+│  ├─ McpWorkbench.Tests     72 个 xUnit 测试（数据、导入、风险、运行时、导出、桥接 E2E、Streamable HTTP、更新器、模板、诊断、本地化、Agent 适配器）
 │  ├─ MockMcpServer          可配置的真实 stdio / SSE mock MCP 服务
 │  └─ TestHost               验证强杀宿主回收进程树的辅助程序
 ├─ installer/Product.wxs     WiX 4 perUser MSI
@@ -188,6 +213,9 @@ McpWorkbench.sln
 ```
 %LOCALAPPDATA%\McpWorkbench\        （或 MCPWB_DATA_DIR / --data-dir 指定目录）
 ├─ workbench.db                     SQLite 主库（WAL，busy_timeout，外键级联）
+├─ agents\                          Agent 看板活动记录与桥接事件暂存
+│  ├─ bridge-events.jsonl           mcpwb-bridge 追加的工具调用事件
+│  └─ activity.jsonl                归一后的 hook / log / bridge 事件（启动回放最后 256 KB）
 ├─ logs\
 │  ├─ workbench.log                 应用与领域日志（已脱敏）
 │  ├─ audit-export.jsonl            导出审计（独立 JSONL，不写主库）

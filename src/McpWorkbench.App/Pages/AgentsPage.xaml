@@ -1,0 +1,150 @@
+<UserControl x:Class="McpWorkbench.App.Pages.AgentsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 标题与操作 -->
+        <Grid Grid.Row="0" Margin="0,2,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Agent 看板" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="全程统一采集托管桥、hooks 端口、日志适配器与进程存活兜底，归一为“阶段 + 最近动作 + 用时”。" Style="{StaticResource PageSubtitle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="复制 Hooks 地址" Command="{Binding CopyHookUrlCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
+                        ToolTip="{Binding HookSampleText}" />
+                <Button Content="刷新" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
+                <Button Content="清空看板" Command="{Binding ClearCommand}" Style="{StaticResource SecondaryButton}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- 守护状态 -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14,10" Margin="0,0,0,10">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource BadgeBorder}" Background="{StaticResource AccentSoftBrush}" Margin="0,0,10,0">
+                        <TextBlock Text="本地守护进程" Foreground="{StaticResource AccentBrush}" FontSize="11.5" />
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding HookStatusText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SourceStatusText}" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="{Binding ErrorText}" Foreground="{StaticResource DangerBrush}" FontSize="12" Margin="0,8,0,0"
+                           TextWrapping="Wrap" Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
+                <TextBlock Style="{StaticResource MutedText}" Margin="0,8,0,0"
+                           Text="兼容 Claude Code、Codex、Cursor、Gemini CLI、Windsurf、Cline、OpenCode、Aider 的 hooks / 日志目录；托管桥经手的所有工具调用自动上报。每 1 秒自动刷新，事件只保存在本地数据目录 agents/ 下。" />
+            </StackPanel>
+        </Border>
+
+        <!-- 过滤与统计 -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="12,10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ComboBox Grid.Column="0" Width="128" Style="{StaticResource Combo}" ItemsSource="{Binding StateFilters}"
+                          SelectedItem="{Binding SelectedStateFilter, Mode=TwoWay}" DisplayMemberPath="Label" />
+                <ComboBox Grid.Column="1" Width="170" Style="{StaticResource Combo}" Margin="8,0,0,0" ItemsSource="{Binding AgentFilters}"
+                          SelectedItem="{Binding SelectedAgentFilter, Mode=TwoWay}" DisplayMemberPath="Label" />
+                <TextBlock Grid.Column="2" Text="{Binding SummaryText}" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                           Margin="14,0,0,0" TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </Border>
+
+        <!-- 会话列表 -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="8">
+            <Grid>
+                <TextBlock Text="暂无 Agent 会话。启动 Claude Code、Codex、Cursor 等应用，或通过托管桥调用服务后，看板会自动出现任务。"
+                           Style="{StaticResource MutedText}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           TextAlignment="Center" MaxWidth="520" Margin="24"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              Visibility="{Binding IsEmpty, Converter={StaticResource InvBoolToVis}}">
+                    <ItemsControl ItemsSource="{Binding VisibleRows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1"
+                                        CornerRadius="9" Padding="14,12" Margin="4,4,4,4">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- 左：会话信息与动作 -->
+                                        <StackPanel Grid.Column="0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Style="{StaticResource BadgeBorder}" Background="{Binding StateBackground}" Margin="0,0,8,0">
+                                                    <TextBlock Text="{Binding StateText}" Foreground="{Binding StateForeground}" FontSize="11" FontWeight="SemiBold" />
+                                                </Border>
+                                                <TextBlock Text="{Binding AgentName}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text=" / " Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="320" ToolTip="{Binding Title}" />
+                                            </StackPanel>
+
+                                            <TextBlock Text="{Binding ActionText}" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"
+                                                       Margin="0,9,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding ActionText}" />
+
+                                            <TextBlock Text="{Binding ProjectText}" Style="{StaticResource MonoText}" FontSize="11.5" Foreground="{StaticResource MutedBrush}"
+                                                       Margin="0,5,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding ProjectText}"
+                                                       Visibility="{Binding HasProject, Converter={StaticResource BoolToVis}}" />
+
+                                            <TextBlock Text="{Binding MetaText}" Style="{StaticResource MutedText}" FontSize="11.5" Margin="0,5,0,0" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding RecentText}" Style="{StaticResource MutedText}" FontSize="11" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding RecentText}" Visibility="{Binding HasRecent, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
+
+                                        <!-- 右：用时、来源与控制 -->
+                                        <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Stretch">
+                                            <TextBlock Text="{Binding ElapsedText}" FontFamily="Cascadia Mono, Consolas, Courier New" FontSize="22" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Right" Foreground="{StaticResource TextBrush}" />
+                                            <TextBlock Text="用时" Style="{StaticResource MutedText}" FontSize="10.5" HorizontalAlignment="Right" Margin="0,-2,0,0" />
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                                <Border Style="{StaticResource BadgeBorder}" Background="#EEF2F7" Margin="0,0,6,0">
+                                                    <TextBlock Text="{Binding SourceText}" Foreground="#42526E" FontSize="11" />
+                                                </Border>
+                                                <Border Style="{StaticResource BadgeBorder}" Background="#EEF2F7"
+                                                        Visibility="{Binding HasServer, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="{Binding ServerText}" Foreground="#42526E" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="140" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding ToolText}" Style="{StaticResource MutedText}" FontSize="11" HorizontalAlignment="Right"
+                                                       Margin="0,6,0,0" TextTrimming="CharacterEllipsis" MaxWidth="220" ToolTip="{Binding ToolText}" />
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                                <Button Content="切到窗口" Style="{StaticResource SmallButton}" Margin="0,0,6,0"
+                                                        Command="{Binding DataContext.FocusWindowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="终止进程" Style="{StaticResource SmallDangerButton}"
+                                                        IsEnabled="{Binding CanControlProcess}"
+                                                        Command="{Binding DataContext.TerminateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="仅对进程兜底会话可用；其它会话没有通用控制接口，只能切换到对应应用窗口" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

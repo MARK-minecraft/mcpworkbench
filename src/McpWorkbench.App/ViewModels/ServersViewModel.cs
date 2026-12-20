@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using McpWorkbench.App.Services;
@@ -107,6 +107,26 @@ public partial class ServersViewModel : ObservableObject
     private async Task NewServerAsync()
     {
         var vm = new EditServerViewModel(null, _servers, _bus, (await _settings.LoadAsync()).MaskStyle);
+        await _dialogs.ShowEditServerAsync(vm);
+    }
+
+    [RelayCommand]
+    private async Task NewFromTemplateAsync()
+    {
+        var template = await _dialogs.ShowTemplatePickerAsync();
+        if (template is null) return;
+        var mask = (await _settings.LoadAsync()).MaskStyle;
+        var vm = new EditServerViewModel(template.CreateServer(), _servers, _bus, mask, isNew: true);
+        await _dialogs.ShowEditServerAsync(vm);
+    }
+
+    [RelayCommand]
+    private async Task QuickAddAsync()
+    {
+        var draft = await _dialogs.ShowQuickAddAsync();
+        if (draft is null) return;
+        var mask = (await _settings.LoadAsync()).MaskStyle;
+        var vm = new EditServerViewModel(draft, _servers, _bus, mask, isNew: true);
         await _dialogs.ShowEditServerAsync(vm);
     }
 

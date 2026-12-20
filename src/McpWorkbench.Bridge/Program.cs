@@ -21,6 +21,8 @@ internal static class Program
     private static string _serverId = string.Empty;
     private static List<string> _secrets = new();
     private static ServerDefinition? _server;
+    private static WorkspacePaths? _paths;
+    private static string _bridgeSessionId = string.Empty;
 
     private static async Task<int> Main(string[] args)
     {
@@ -28,6 +30,8 @@ internal static class Program
         var dataDir = Option(args, "--data-dir");
         var paths = WorkspacePaths.Resolve(dataDir);
         paths.EnsureCreated();
+        _paths = paths;
+        _bridgeSessionId = "bridge-" + Environment.ProcessId;
         var bridgeLogDir = paths.BridgeLogDir;
         Directory.CreateDirectory(bridgeLogDir);
         _serverId = string.IsNullOrWhiteSpace(serverId) ? "unknown" : serverId!;
@@ -89,6 +93,7 @@ internal static class Program
             childPid = child.ProcessId,
             serverName = _server.Name
         }).ConfigureAwait(false);
+        SpoolBridge("start");
 
         var hostOutGate = new SemaphoreSlim(1, 1);
         var pendingCalls = new ConcurrentDictionary<string, PendingToolCall>(StringComparer.Ordinal);
@@ -118,6 +123,7 @@ internal static class Program
             calls = state.ToolCallCount,
             denied = state.DeniedCount
         }).ConfigureAwait(false);
+        SpoolBridge("complete", message: "桥接已退出");
         return 0;
     }
 
@@ -199,6 +205,7 @@ internal static class Program
                             await WriteHostLineAsync(hostOutGate, hostOut, denial.ToJsonString(), ct).ConfigureAwait(false);
                         }
                         _log.Warn($"工具调用被策略拒绝：{toolName}（{decision.Reason}）");
+                        SpoolBridge("tool_denied", toolName, false, decision.Reason);
                         continue;
                     }
 
@@ -211,6 +218,7 @@ internal static class Program
                         tool = toolName
                     }).ConfigureAwait(false);
                     _log.Info($"转发工具调用：{toolName}");
+                    SpoolBridge("tool_start", toolName);
                 }
 
                 try
@@ -318,6 +326,7 @@ internal static class Program
                 durationMs = (long)(DateTimeOffset.Now - state.InitializeRequestedAt).TotalMilliseconds
             }).ConfigureAwait(false);
             _log.Info(ok ? $"握手完成，协议版本 {protocol}" : $"握手失败：{errorMessage}");
+            SpoolBridge("progress", message: ok ? $"握手完成，协议版本 {protocol}" : "握手失败");
             return;
         }
 
@@ -343,7 +352,27 @@ internal static class Program
                 error = Truncate(Redaction.Scrub(errorMessage, _secrets), 200),
                 durationMs = (long)(DateTimeOffset.Now - call.StartedAt).TotalMilliseconds
             }).ConfigureAwait(false);
+            SpoolBridge("tool_end", call.Tool, !isError, Truncate(Redaction.Scrub(errorMessage, _secrets), 160));
         }
+    }
+
+    /// <summary>把桥接转发过程中的阶段/工具事件上报到本地 Agent 看板（失败静默，不影响协议转发）。</summary>
+    private static void SpoolBridge(string type, string tool = "", bool? success = null, string message = "")
+    {
+        if (_paths is null || _server is null) return;
+        AgentEventSpool.AppendBridge(_paths, new AgentEvent
+        {
+            Ts = DateTimeOffset.Now,
+            Agent = AgentKind.McpBridge,
+            SessionId = _bridgeSessionId,
+            Type = type,
+            Title = _server.Name,
+            Server = _server.Name,
+            Project = _server.Cwd ?? string.Empty,
+            Tool = tool ?? string.Empty,
+            Success = success,
+            Message = message ?? string.Empty
+        });
     }
 
     private static PolicyDecision EvaluatePolicy(ServerDefinition server, string tool)

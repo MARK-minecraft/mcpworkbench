@@ -6,13 +6,15 @@
   <title>McpWorkbench · 本地 MCP 配置与运行时工作台</title>
   <meta name="description" content="McpWorkbench 把散落在 Claude Desktop、Cursor、VS Code、Windsurf 的 MCP 服务配置集中管理：加密主库、风险确认、进程树托管、测试台、快照回滚、单向导出与 Streamable HTTP。">
   <link rel="stylesheet" href="../styles.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F6CBD'/%3E%3Cpath d='M16 44V20h7l9 13 9-13h7v24h-7V31l-9 12-9-12v13z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 </head>
 <body>
 <header class="topbar">
   <div class="wrap nav-wrap">
     <a class="brand" href="index.html">
-      <span class="logo">M</span>
+      <span class="logo"><img src="../assets/logo.png" alt="McpWorkbench" width="32" height="32"></span>
       <span>McpWorkbench</span>
     </a>
     <nav class="nav">
@@ -34,6 +36,8 @@
         <span class="pill">Windows 10 / 11 x64</span>
         <span class="pill">自包含单文件</span>
         <span class="pill">离线优先</span>
+        <span class="pill">Agent 看板</span>
+        <span class="pill">中文 / English</span>
         <span class="pill">MIT 开源</span>
       </div>
       <h1>把散落的 MCP 服务，<br>收进一个可管、可测、可回滚的工作台。</h1>
@@ -55,6 +59,7 @@
           <div class="mock-nav active">◉ 概览</div>
           <div class="mock-nav">▤ 服务器</div>
           <div class="mock-nav">▷ 测试台</div>
+          <div class="mock-nav">◈ Agent 看板</div>
           <div class="mock-nav">◷ 快照中心</div>
           <div class="mock-nav">⇄ 导出中心</div>
           <div class="mock-nav">≡ 审计日志</div>
@@ -125,6 +130,14 @@
       <article class="card">
         <h3>安装、更新与签名</h3>
         <p>按用户安装的 MSI（无需管理员权限）、自包含单文件便携版、应用内检查更新与 SHA-256 校验；发布脚本内置代码签名与时间戳钩子。</p>
+      </article>
+      <article class="card">
+        <h3>Agent 看板：所有 Agent 一套任务模型</h3>
+        <p>把 Claude Code、Codex、Cursor、Gemini CLI、Windsurf、Cline、OpenCode、Aider 与托管桥调用归一为“阶段（排队 / 运行中 / 等待确认 / 已完成 / 失败）+ 最近动作 + 用时”。来源含桥接事件、回环 hooks 端口 <code>127.0.0.1:47821</code>、JSONL 日志 tailer 与进程存活兜底；等待确认或失败时右下角浮层提醒，可切到应用窗口或终止兜底进程。</p>
+      </article>
+      <article class="card">
+        <h3>模板、命令行、双语界面与诊断报告</h3>
+        <p>8 个内置服务模板、按 Windows 引号规则解析的一行命令快速添加、简体中文 / English（可跟随系统）界面与运行时翻译，以及一键导出脱敏诊断报告（<code>mcpwb-diagnostics/1</code>，不含命令、URL、环境变量值或任何机密）。</p>
       </article>
     </div>
   </div>
@@ -212,9 +225,9 @@ msiexec /i McpWorkbenchSetup.msi /qn</code></pre>
       </article>
       <article class="dl-card">
         <h3>便携版</h3>
-        <p class="dl-file">McpWorkbench-1.0.0-win-x64.zip</p>
+        <p class="dl-file">McpWorkbench-1.1.0-win-x64.zip</p>
         <p>解压后得到 <code>McpWorkbench.exe</code> 与 <code>mcpwb-bridge.exe</code>，放在同一目录即可运行；托管模式导出会写入同目录的桥接路径。</p>
-        <pre><code>Get-FileHash .\McpWorkbench-1.0.0-win-x64.zip -Algorithm SHA256
+        <pre><code>Get-FileHash .\McpWorkbench-1.1.0-win-x64.zip -Algorithm SHA256
 # 与 SHA256SUMS.txt 对照</code></pre>
       </article>
       <article class="dl-card">
@@ -256,7 +269,7 @@ msiexec /i McpWorkbenchSetup.msi /qn</code></pre>
 <footer class="footer">
   <div class="wrap foot-grid">
     <div>
-      <a class="brand" href="index.html"><span class="logo">M</span><span>McpWorkbench</span></a>
+      <a class="brand" href="index.html"><span class="logo"><img src="../assets/logo.png" alt="McpWorkbench" width="32" height="32"></span><span>McpWorkbench</span></a>
       <p class="foot-note">本地优先的 MCP 配置与运行时工作台。代码以 MIT 许可证开源。</p>
     </div>
     <div class="foot-links">

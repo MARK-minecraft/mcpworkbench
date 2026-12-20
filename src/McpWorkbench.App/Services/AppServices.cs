@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using McpWorkbench.App.Dialogs;
 using McpWorkbench.App.ViewModels;
 using McpWorkbench.Core;
@@ -33,6 +33,8 @@ public interface IAppDialogs
     Task<bool> ShowEditServerAsync(EditServerViewModel vm);
     Task<bool> ShowImportAsync(ImportWizardViewModel vm);
     Task<ExportTarget?> ShowExportTargetEditorAsync(ExportTarget? existing);
+    Task<ServerTemplate?> ShowTemplatePickerAsync();
+    Task<ServerDefinition?> ShowQuickAddAsync();
 }
 
 /// <summary>IRiskConfirmation 的 WPF 实现：切回 UI 线程弹出高风险确认窗，供领域服务直接 await。</summary>
@@ -91,6 +93,24 @@ public sealed class WpfDialogService : IAppDialogs
     {
         var vm = new ExportTargetEditViewModel(existing);
         var window = new ExportTargetWindow(vm) { Owner = Owner };
+        var ok = window.ShowDialog() == true;
+        return Task.FromResult(ok ? vm.Result : null);
+    }
+
+    public Task<ServerTemplate?> ShowTemplatePickerAsync()
+    {
+        var vm = new TemplatePickerViewModel();
+        var window = new TemplatePickerWindow(vm) { Owner = Owner };
+        vm.RequestClose += result => { try { window.DialogResult = result; } catch (InvalidOperationException) { window.Close(); } };
+        var ok = window.ShowDialog() == true;
+        return Task.FromResult(ok ? vm.SelectedTemplate : null);
+    }
+
+    public Task<ServerDefinition?> ShowQuickAddAsync()
+    {
+        var vm = new QuickAddViewModel();
+        var window = new QuickAddWindow(vm) { Owner = Owner };
+        vm.RequestClose += result => { try { window.DialogResult = result; } catch (InvalidOperationException) { window.Close(); } };
         var ok = window.ShowDialog() == true;
         return Task.FromResult(ok ? vm.Result : null);
     }

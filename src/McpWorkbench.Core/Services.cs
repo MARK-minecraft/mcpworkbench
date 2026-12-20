@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text.Json;
 
 namespace McpWorkbench.Core;
@@ -11,6 +11,8 @@ public sealed class WorkbenchSettings
     public bool AutoSnapshotBeforeDelete { get; set; } = true;
     /// <summary>更新清单 updates.json 的地址；留空表示未配置更新源。</summary>
     public string UpdateFeedUrl { get; set; } = string.Empty;
+    /// <summary>界面语言：system（跟随系统）/ zh-CN / en-US；重启后生效。</summary>
+    public string Language { get; set; } = Localization.SystemDefault;
 }
 
 public sealed class SettingsService
@@ -36,6 +38,8 @@ public sealed class SettingsService
             s.AutoSnapshotBeforeDelete = autoSnapshot;
         if (all.TryGetValue(SettingsKeys.UpdateFeedUrl, out var feed))
             s.UpdateFeedUrl = feed ?? string.Empty;
+        if (all.TryGetValue(SettingsKeys.Language, out var language) && Localization.IsValidSetting(language))
+            s.Language = language!;
         return s;
     }
 
@@ -47,7 +51,8 @@ public sealed class SettingsService
             ValidationTimeoutSeconds = Math.Clamp(settings.ValidationTimeoutSeconds, 1, 120),
             MaskStyle = settings.MaskStyle == "tail_only" ? "tail_only" : "dots_tail",
             AutoSnapshotBeforeDelete = true,
-            UpdateFeedUrl = (settings.UpdateFeedUrl ?? string.Empty).Trim()
+            UpdateFeedUrl = (settings.UpdateFeedUrl ?? string.Empty).Trim(),
+            Language = Localization.IsValidSetting(settings.Language) ? settings.Language : Localization.SystemDefault
         };
         if (normalized.UpdateFeedUrl.Length > 500)
             throw new WorkbenchValidationException("更新源地址不能超过 500 个字符");
@@ -58,6 +63,7 @@ public sealed class SettingsService
         await _store.SetAsync(SettingsKeys.MaskStyle, normalized.MaskStyle, ct).ConfigureAwait(false);
         await _store.SetAsync(SettingsKeys.AutoSnapshotBeforeDelete, "true", ct).ConfigureAwait(false);
         await _store.SetAsync(SettingsKeys.UpdateFeedUrl, normalized.UpdateFeedUrl, ct).ConfigureAwait(false);
+        await _store.SetAsync(SettingsKeys.Language, normalized.Language, ct).ConfigureAwait(false);
         // 高风险确认是硬性约束，始终为开启状态
         await _store.SetAsync(SettingsKeys.ConfirmHighRisk, "true", ct).ConfigureAwait(false);
     }

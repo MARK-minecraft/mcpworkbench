@@ -21,6 +21,7 @@ public static class Ui
     public static readonly Brush MediumFg = B("#B54708");
     public static readonly Brush LowBg = B("#E6F4EA");
     public static readonly Brush LowFg = B("#1E7B34");
+    public static readonly Brush AccentSoft = B("#E6F0FA");
     public static readonly Brush InfoBg = B("#EEF2F7");
     public static readonly Brush InfoFg = B("#42526E");
     public static readonly Brush Ok = B("#1E7B34");

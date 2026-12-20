@@ -1,8 +1,10 @@
+<p align="center"><img src="docs/assets/logo.png" alt="McpWorkbench logo" width="98" height="98"></p>
+
 # McpWorkbench
 
 English | [简体中文](README.zh-CN.md)
 
-A local MCP (Model Context Protocol) configuration and runtime workbench: bring scattered MCP server configs from Claude Desktop, Cursor, VS Code and Windsurf into one place, with risk tagging and secret masking, process-tree hosting, a built-in test bench, snapshot rollback, batch validation, one-way export and audit. Also supports **Streamable HTTP** remote transport, an **MSI installer**, **code-signing hooks** and **in-app auto-update**. All data stays on your machine; the app works offline.
+A local MCP (Model Context Protocol) configuration and runtime workbench: bring scattered MCP server configs from Claude Desktop, Cursor, VS Code and Windsurf into one place, with risk tagging and secret masking, process-tree hosting, a built-in test bench, snapshot rollback, batch validation, one-way export and audit. It also ships an **Agent Board** that unifies sessions from Claude Code, Codex, Cursor, Gemini CLI, Windsurf, Cline, OpenCode, Aider and bridged MCP calls into one task model, a **Simplified Chinese / English UI**, **built-in server templates**, **command-line quick add** and **redacted diagnostics export**, alongside **Streamable HTTP**, an **MSI installer**, **code-signing hooks** and **in-app auto-update**. All data stays on your machine; the app works offline.
 
 - Stack: .NET 8 + WPF (WPF-UI Fluent) + CommunityToolkit.Mvvm; SQLite (WAL) + Dapper + hand-written migrations; Windows Job Objects for process hosting; DPAPI (CurrentUser) for secrets.
 - Default data directory: `%LOCALAPPDATA%\McpWorkbench\` (`workbench.db`, `logs\`, `backups\exports\`, `updates\`); override with the `MCPWB_DATA_DIR` environment variable or the `--data-dir <dir>` argument (`mcpwb-bridge.exe` accepts `--data-dir` too).
@@ -44,7 +46,7 @@ dotnet build McpWorkbench.sln
 # run the desktop app (dev)
 dotnet run --project src\McpWorkbench.App
 
-# regression tests (59 cases)
+# regression tests (72 cases)
 dotnet test tests\McpWorkbench.Tests\McpWorkbench.Tests.csproj
 
 # publish: two self-contained exes + MSI + zip + updates.json + SHA256SUMS.txt → publish\
@@ -61,17 +63,18 @@ Script parameters: `-Configuration` (default `Release`), `-Runtime` (default `wi
 
 ## UI
 
-Left navigation has 7 pages (plus 5 dialogs: confirm, risk confirmation, server editor, import wizard, export target editor):
+Left navigation has 8 pages (plus 7 dialogs: confirm, risk confirmation, server editor, import wizard, export target editor, template picker, quick add):
 
 | Page | Capabilities |
 | --- | --- |
 | Overview | Server / risk / snapshot / export stats (incl. stdio / SSE / HTTP breakdown), high-risk servers, recent audit, recent batch validation |
-| Servers | Search and filters (risk / enabled / status light), create / edit / delete, batch select delete and enable/disable, batch validation, import wizard |
+| Servers | Search and filters (risk / enabled / status light), create / edit / delete (blank, from 8 built-in templates, or by pasting one command line), batch select delete and enable/disable, batch validation, import wizard |
 | Test bench | Real connections to the selected server over stdio, SSE or Streamable HTTP: handshake, list tools, call a tool with JSON arguments; protocol frames and stderr probe in separate panes; auto-disconnects on navigate away |
+| Agent board | Unified sessions from the managed bridge, hooks port, log adapters and process fallback: stage badge (queued / running / waiting approval / completed / failed), latest action, elapsed time, source, tool counts, listener status, filters, focus app window, terminate a process-fallback session, clear board |
 | Snapshots | Create full snapshots, compare two snapshots (secrets masked), roll back to the selected snapshot |
 | Export | Manage export targets (host type, output path, enabled, compatibility / managed mode), preview diff and warnings, run export, view export audit |
 | Audit log | Split views for vault audit and export JSONL audit, filter by level, refresh |
-| Settings | Test bench / batch validation timeouts, secret mask style (live preview), data directory and file paths, **Software update** (feed URL, current version, check / download / install) |
+| Settings | Interface language (follow system / 简体中文 / English, restart to apply), test bench & batch validation timeouts, secret mask style (live preview), data directory and file paths, Agent integration (hooks URL, listener status), export redacted diagnostics report, **Software update** (feed URL, current version, check / download / install) |
 
 ## Key behaviors
 
@@ -129,6 +132,28 @@ mcpwb-bridge --server <serverId> [--data-dir <dir>]
 - Audit events written to the vault: `bridge.start / bridge.handshake / bridge.tool_call / bridge.tool_result / bridge.tool_denied / bridge.exit / bridge.error`.
 - Redacted stderr is appended to `logs\bridge\<serverId>.stderr.log`; if the bridge is force-killed, closing the Job terminates the real server’s process tree.
 
+### Agent board & adapters
+
+The app runs a local agent daemon that normalizes every source into one task model: **stage** (queued / running / waiting approval / completed / failed) + **latest action** + **elapsed time**. Progress itself is not comparable across agents, so only these normalized fields are shown.
+
+- **Managed bridge events**: `mcpwb-bridge` appends `start / progress / tool_start / tool_end / tool_denied / complete` events (title = server name, tool name, session = bridge process) to `agents\bridge-events.jsonl`; the daemon tails this file so every bridged `tools/call` shows up on the board.
+- **Hooks receiver (loopback only)**: `http://127.0.0.1:47821` — `POST /hook/{agent}` or `POST /events?agent=<agent>` (or `POST /events` with an `agent` field) accepts JSON; `GET /health` checks liveness. Compatible payloads: Claude Code hooks (`hook_event_name` such as `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PermissionRequest`, `Notification`, `Stop`), Codex notify (`agent-turn-complete`, `thread-id`, `last-assistant-message`), Cursor hooks (`beforeShellExecution`, `afterShellExecution`, `afterFileEdit`, `beforeMCPExecution`, `afterMCPExecution`, `beforeReadFile`, `beforeSubmitPrompt`, `stop`) and custom webhooks (`agent` / `event` / `type` / `status`).
+- **Log adapters**: incremental JSONL tailers for Claude Code (`~/.claude/projects`), Codex (`~/.codex/sessions`), Cursor (`%APPDATA%\Cursor\logs`, `~/.cursor/agents`), Gemini CLI (`~/.gemini/tmp`), Windsurf (`~/.codeium/windsurf`, `~/.windsurf`), Cline (`%APPDATA%\Code\User\globalStorage\saoudrizwan.claude-dev\tasks`), OpenCode (`~/.local/share/opencode`) and Aider (`~/.aider`). Missing directories and unknown lines are ignored.
+- **Process fallback**: every few polls the daemon also watches `claude`, `codex`, `Cursor`, `gemini`, `Windsurf` and `opencode` processes; a live process without recognizable log events appears as “process alive (no log events recognized)” (`proc-<pid>`), and disappears into completed when it exits. Real bridge/hook/log events always take precedence over the fallback.
+- **Fault tolerance**: malformed JSON lines and fields are skipped, unrecognized payloads return HTTP 202 `{accepted:false}`, and parser failures never change existing session state. Normalized events are appended to `agents\activity.jsonl` (last 256 KB is replayed on start so the board survives restarts); “Clear board” resets sessions and this file only.
+- **Alerts & limits**: entering waiting-approval or failed shows a floating bottom-right desktop card plus an in-window toast; clicking the card jumps to the Agent board. There is no generic pause / approve API — the board can only focus the corresponding app window, and terminate a fallback session’s process after confirmation (bridge/log sessions have no controllable process).
+
+### Templates, command-line quick add & diagnostics
+
+- **Server templates**: 8 built-in templates (filesystem, fetch, time, memory, sequential-thinking, everything, git, remote-http). Picking one opens the editor prefilled; new services are created disabled and assessed by the risk engine until you enable them.
+- **Command-line quick add**: paste one startup command line (e.g. `npx -y @modelcontextprotocol/server-memory "C://Data Dir"`); it is parsed with Windows quoting / backslash-escape rules into a stdio service draft (live preview, disabled by default).
+- **Diagnostics export**: Settings → “Export redacted diagnostics” writes `mcpwb-diagnostics/1` JSON with app version, environment, data directory existence/size, server counts, risk distribution, transport counts, snapshot/validation summary, per-server counts (args, env, secret env, headers, secret headers, tool allow/deny) and export targets — never commands, URLs, env values, header values or secrets.
+
+### Localization
+
+- Interface language: follow system / 简体中文 / English (`app_settings.language`); changing it prompts to restart the app and takes effect after restart. Service configuration, audit and data are unaffected.
+- Source strings stay Simplified Chinese; when English is active an embedded catalog (`Localization/en-US.json`: exact matches + `{0}` templates) translates domain messages, dialogs, bound view-model text, titles, tooltips, tabs and DataGrid headers at runtime. Unmatched strings fall back to the original text.
+
 ### Auto-update
 
 - Manifest `updates.json` (camelCase): `version`, `notes`, `publishedAt`, `url`, `sha256`, `size`. Generated by the publish script.
@@ -170,13 +195,13 @@ LICENSE (MIT) · CHANGELOG.md · CONTRIBUTING.md · SECURITY.md
 ```
 McpWorkbench.sln
 ├─ src/
-│  ├─ McpWorkbench.Core      domain models, risk & masking, import planning, snapshots, export, update manifest & applier
+│  ├─ McpWorkbench.Core      domain models, risk & masking, import planning, snapshots, export, templates, diagnostics, localization, agent adapters, update manifest & applier
 │  ├─ McpWorkbench.Data      SQLite connection & migrations, Dapper repositories, DPAPI protector, JSONL export audit
 │  ├─ McpWorkbench.Runtime   Job Objects / process hosting, stdio / SSE / Streamable HTTP clients, probe, batch validation
 │  ├─ McpWorkbench.Bridge    managed-mode proxy bridge (mcpwb-bridge.exe)
 │  └─ McpWorkbench.App       WPF + Fluent UI (7 pages + 5 dialogs, --apply-update entry)
 ├─ tests/
-│  ├─ McpWorkbench.Tests     59 xUnit tests (data, import, risk, runtime, export, bridge E2E, Streamable HTTP, updater)
+│  ├─ McpWorkbench.Tests     72 xUnit tests (data, import, risk, runtime, export, bridge E2E, Streamable HTTP, updater, templates, diagnostics, localization, agent adapters)
 │  ├─ MockMcpServer          configurable real stdio / SSE mock MCP server
 │  └─ TestHost               helper that verifies process-tree reclamation on forced kill
 ├─ installer/Product.wxs     WiX 4 per-user MSI
@@ -190,6 +215,9 @@ McpWorkbench.sln
 ```
 %LOCALAPPDATA%\McpWorkbench\        (or the folder given by MCPWB_DATA_DIR / --data-dir)
 ├─ workbench.db                     SQLite vault (WAL, busy_timeout, foreign-key cascades)
+├─ agents\                           Agent board activity and bridge event spool
+│  ├─ bridge-events.jsonl           tool-call events appended by mcpwb-bridge
+│  └─ activity.jsonl                normalized hook / log / bridge events (last 256 KB replayed)
 ├─ logs\
 │  ├─ workbench.log                 app and domain logs (redacted)
 │  ├─ audit-export.jsonl            export audit (separate JSONL, never writes the vault)

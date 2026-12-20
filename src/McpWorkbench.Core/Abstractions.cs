@@ -1,4 +1,4 @@
-namespace McpWorkbench.Core;
+﻿namespace McpWorkbench.Core;
 
 public interface IReadOnlyServerRepository
 {
@@ -90,4 +90,5 @@ public static class SettingsKeys
     public const string AutoSnapshotBeforeDelete = "auto_snapshot_before_delete";
     public const string ConfirmHighRisk = "confirm_high_risk";
     public const string UpdateFeedUrl = "update_feed_url";
+    public const string Language = "language";
 }

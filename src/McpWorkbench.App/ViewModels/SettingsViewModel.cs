@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,6 +10,8 @@ namespace McpWorkbench.App.ViewModels;
 
 public sealed record MaskOption(string Value, string Label);
 
+public sealed record LanguageChoice(string Code, string Label);
+
 public partial class SettingsViewModel : ObservableObject
 {
     private const string SampleSecret = "sk-demo-secret-9x7q";
@@ -18,6 +20,8 @@ public partial class SettingsViewModel : ObservableObject
     private readonly AppBus _bus;
     private readonly UpdateService _updates;
     private readonly IAppDialogs _dialogs;
+    private readonly DiagnosticsService _diagnostics;
+    private readonly AgentMonitorService _monitor;
     private UpdateManifest? _pendingUpdate;
 
     public ObservableCollection<MaskOption> MaskOptions { get; } = new()
@@ -26,9 +30,17 @@ public partial class SettingsViewModel : ObservableObject
         new MaskOption("tail_only", "仅显示末 4 位")
     };
 
+    public ObservableCollection<LanguageChoice> LanguageOptions { get; } = new()
+    {
+        new LanguageChoice(Localization.SystemDefault, "跟随系统"),
+        new LanguageChoice(Localization.ChineseSimplified, "简体中文"),
+        new LanguageChoice(Localization.English, "English")
+    };
+
     [ObservableProperty] private int requestTimeoutSeconds = 15;
     [ObservableProperty] private int validationTimeoutSeconds = 10;
     [ObservableProperty] private MaskOption? selectedMaskOption;
+    [ObservableProperty] private LanguageChoice? selectedLanguage;
     [ObservableProperty] private string saveMessage = string.Empty;
     [ObservableProperty] private string dataRoot = string.Empty;
     [ObservableProperty] private string databaseInfo = string.Empty;
@@ -43,14 +55,18 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private string updateProgressText = string.Empty;
     [ObservableProperty] private bool isUpdateBusy;
     [ObservableProperty] private bool canInstallUpdate;
+    [ObservableProperty] private string agentHookUrl = string.Empty;
+    [ObservableProperty] private string agentHookStatus = string.Empty;
 
-    public SettingsViewModel(SettingsService settings, WorkspacePaths paths, AppBus bus, UpdateService updates, IAppDialogs dialogs)
+    public SettingsViewModel(SettingsService settings, WorkspacePaths paths, AppBus bus, UpdateService updates, IAppDialogs dialogs, DiagnosticsService diagnostics, AgentMonitorService monitor)
     {
         _settings = settings;
         _paths = paths;
         _bus = bus;
         _updates = updates;
         _dialogs = dialogs;
+        _diagnostics = diagnostics;
+        _monitor = monitor;
         DataRoot = paths.Root;
         LogDir = paths.LogsDir;
         ExportAuditFile = paths.ExportAuditFile;
@@ -68,6 +84,7 @@ public partial class SettingsViewModel : ObservableObject
             RequestTimeoutSeconds = settings.RequestTimeoutSeconds;
             ValidationTimeoutSeconds = settings.ValidationTimeoutSeconds;
             SelectedMaskOption = MaskOptions.FirstOrDefault(o => o.Value == settings.MaskStyle) ?? MaskOptions[0];
+            SelectedLanguage = LanguageOptions.FirstOrDefault(o => o.Code == settings.Language) ?? LanguageOptions[0];
             UpdateFeedUrl = settings.UpdateFeedUrl;
             var db = _paths.DatabasePath;
             var exists = File.Exists(db);
@@ -75,6 +92,11 @@ public partial class SettingsViewModel : ObservableObject
             DatabaseInfo = exists
                 ? $"{db}（{size / 1024.0:0.0} KB）"
                 : $"{db}（尚未创建）";
+            var status = _monitor.GetStatus();
+            AgentHookUrl = $"http://127.0.0.1:{status.HookPort}/hook/claude-code";
+            AgentHookStatus = status.HookListening
+                ? $"监听中 · 127.0.0.1:{status.HookPort} · 已发现日志源 {status.WatchedSources}/{status.ConfiguredSources}"
+                : "未监听" + (string.IsNullOrWhiteSpace(status.HookError) ? string.Empty : "：" + status.HookError);
         }
         catch (Exception ex)
         {
@@ -89,18 +111,43 @@ public partial class SettingsViewModel : ObservableObject
         IsBusy = true;
         try
         {
+            var previous = await _settings.LoadAsync();
+            var newLanguage = SelectedLanguage?.Code ?? Localization.SystemDefault;
             await _settings.SaveAsync(new WorkbenchSettings
             {
                 RequestTimeoutSeconds = RequestTimeoutSeconds,
                 ValidationTimeoutSeconds = ValidationTimeoutSeconds,
                 MaskStyle = SelectedMaskOption?.Value ?? "dots_tail",
                 AutoSnapshotBeforeDelete = true,
-                UpdateFeedUrl = UpdateFeedUrl
+                UpdateFeedUrl = UpdateFeedUrl,
+                Language = newLanguage
             });
             await RefreshAsync();
             SaveMessage = $"已保存（{DateTime.Now:HH:mm:ss}）。请求超时 {RequestTimeoutSeconds} 秒，校验超时 {ValidationTimeoutSeconds} 秒，掩码样式：{SelectedMaskOption?.Label}。";
             _bus.Notify("设置已保存");
             await _bus.NotifyDataChangedAsync();
+
+            var languageChanged = !string.Equals(
+                Localization.EffectiveLanguage(previous.Language),
+                Localization.EffectiveLanguage(newLanguage),
+                StringComparison.OrdinalIgnoreCase);
+            if (languageChanged)
+            {
+                SaveMessage = "界面语言已保存，重启应用后生效。";
+                var restart = await _dialogs.ConfirmAsync(
+                    "重启应用",
+                    "界面语言已保存，需要重启应用后生效。\n现在重启吗？",
+                    "立即重启");
+                if (restart)
+                {
+                    SaveMessage = "正在重启应用…";
+                    global::McpWorkbench.App.App.RequestRestart();
+                }
+                else
+                {
+                    SaveMessage = "界面语言已保存，下次启动应用时生效。";
+                }
+            }
         }
         catch (WorkbenchValidationException ex)
         {
@@ -122,6 +169,42 @@ public partial class SettingsViewModel : ObservableObject
         {
             _pendingUpdate = null;
             CanInstallUpdate = false;
+        }
+    }
+
+    [RelayCommand]
+    private void CopyAgentHookUrl()
+    {
+        try
+        {
+            System.Windows.Clipboard.SetText(AgentHookUrl);
+            _bus.Notify("已复制到剪贴板");
+        }
+        catch (Exception ex)
+        {
+            _bus.Notify("复制失败：" + ex.Message, true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportDiagnosticsAsync()
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "导出脱敏诊断报告",
+            Filter = "JSON 文件|*.json|所有文件|*.*",
+            FileName = $"McpWorkbench-diagnostics-{DateTime.Now:yyyyMMdd-HHmmss}.json",
+            OverwritePrompt = true
+        };
+        if (dialog.ShowDialog() != true) return;
+        try
+        {
+            var path = await _diagnostics.ExportAsync(dialog.FileName, AppInfo.Version);
+            _bus.Notify($"诊断报告已导出：{path}");
+        }
+        catch (Exception ex)
+        {
+            _bus.Notify("导出诊断报告失败：" + ex.Message, true);
         }
     }
 

@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 
 namespace McpWorkbench.Core;
 
@@ -14,6 +14,9 @@ public sealed class WorkspacePaths
     public string BridgeLogDir => Path.Combine(LogsDir, "bridge");
     public string ExportAuditFile => Path.Combine(LogsDir, "audit-export.jsonl");
     public string WorkbenchLogFile => Path.Combine(LogsDir, "workbench.log");
+    public string AgentsDir => Path.Combine(Root, "agents");
+    public string AgentBridgeEventsFile => Path.Combine(AgentsDir, "bridge-events.jsonl");
+    public string AgentActivityFile => Path.Combine(AgentsDir, "activity.jsonl");
 
     public WorkspacePaths(string root)
     {
@@ -44,6 +47,7 @@ public sealed class WorkspacePaths
         Directory.CreateDirectory(ExportBackupRoot);
         Directory.CreateDirectory(TestBenchLogDir);
         Directory.CreateDirectory(BridgeLogDir);
+        Directory.CreateDirectory(AgentsDir);
     }
 }
 

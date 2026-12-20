@@ -1,5 +1,25 @@
 # 更新日志
 
+## v1.1.0（2026-12-20）
+
+### 品牌与界面
+- 全新品牌图标：应用图标、窗口品牌区、官网 favicon / logo / 社交卡片与 README 统一替换。
+- 界面语言：跟随系统 / 简体中文 / English（设置页切换，提示重启后生效）；内嵌英文目录（精确 + `{0}` 模板）与运行时 WPF 文本翻译器，覆盖领域消息、对话框、绑定文本、标题、工具提示、标签与表格列头。
+
+### Agent 看板（新模块）
+- 本地守护进程统一采集：托管桥事件（`agents/bridge-events.jsonl`）、回环 hooks 接收端口 `127.0.0.1:47821`（`POST /hook/{agent}`、`POST /events`、`GET /health`，兼容 Claude Code hooks、Codex notify、Cursor hooks 与自定义 webhook）、JSONL 日志 tailer（Claude Code、Codex、Cursor、Gemini CLI、Windsurf、Cline、OpenCode、Aider）与进程存活兜底。
+- 统一任务模型：排队 / 运行中 / 等待确认 / 已完成 / 失败，展示阶段 + 最近动作 + 用时；事件持久化到 `agents/activity.jsonl`。
+- Agent 看板页面：状态与来源徽标、工具调用统计、按阶段 / Agent 筛选、切到应用窗口、终止兜底进程、清空看板；等待确认 / 失败时右下角浮层提醒 + 窗口内 Toast。
+- 托管桥 `mcpwb-bridge.exe`：启动、握手、`tools/call` 开始/结束/拒绝与退出均上报看板事件。
+
+### 模板、命令行与诊断
+- 内置 8 个服务模板（filesystem、fetch、time、memory、sequential-thinking、everything、git、remote-http），新建默认停用。
+- 命令行快速添加：按 Windows 引号 / 反斜杠规则解析一行启动命令为 stdio 服务草稿，实时预览。
+- 脱敏诊断报告导出（`mcpwb-diagnostics/1`）：版本、环境、数量、风险分布、校验摘要与导出目标，不含命令、URL、环境变量值或任何机密。
+
+### 测试
+- 新增 13 个测试（模板、命令行解析、诊断报告、语言设置与英文目录、Agent 状态机、hooks 映射、日志解析、hooks 端口、守护采集与清空），共 72 个测试全部通过；修复异步测试阻塞写法，构建 0 警告。
+
 ## v1.0.0（2026-12-20）
 
 首个公开版本。

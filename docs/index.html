@@ -6,13 +6,15 @@
   <title>McpWorkbench · Local MCP configuration &amp; runtime workbench</title>
   <meta name="description" content="McpWorkbench brings scattered MCP server configs for Claude Desktop, Cursor, VS Code and Windsurf into one workbench: encrypted vault, risk gates, process-tree hosting, test bench, snapshots, one-way export and Streamable HTTP.">
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F6CBD'/%3E%3Cpath d='M16 44V20h7l9 13 9-13h7v24h-7V31l-9 12-9-12v13z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
 <body>
 <header class="topbar">
   <div class="wrap nav-wrap">
     <a class="brand" href="index.html">
-      <span class="logo">M</span>
+      <span class="logo"><img src="assets/logo.png" alt="McpWorkbench" width="32" height="32"></span>
       <span>McpWorkbench</span>
     </a>
     <nav class="nav">
@@ -34,6 +36,8 @@
         <span class="pill">Windows 10 / 11 x64</span>
         <span class="pill">Self-contained single file</span>
         <span class="pill">Offline-first</span>
+        <span class="pill">Agent board</span>
+        <span class="pill">中文 / English</span>
         <span class="pill">MIT licensed</span>
       </div>
       <h1>Every scattered MCP server,<br>in one workbench you can manage, test and roll back.</h1>
@@ -57,6 +61,7 @@
           <div class="mock-nav active">◉ Overview</div>
           <div class="mock-nav">▤ Servers</div>
           <div class="mock-nav">▷ Test bench</div>
+          <div class="mock-nav">◈ Agent board</div>
           <div class="mock-nav">◷ Snapshots</div>
           <div class="mock-nav">⇄ Export</div>
           <div class="mock-nav">≡ Audit log</div>
@@ -127,6 +132,14 @@
       <article class="card">
         <h3>Install, update &amp; signing</h3>
         <p>Per-user MSI (no admin required), self-contained portable zip, in-app update check with SHA-256 verification, and a publish script with built-in Authenticode signing and timestamping hooks.</p>
+      </article>
+      <article class="card">
+        <h3>Agent board: one task model for every agent</h3>
+        <p>Unifies Claude Code, Codex, Cursor, Gemini CLI, Windsurf, Cline, OpenCode, Aider and bridged MCP calls into one stage model (queued / running / waiting approval / completed / failed) with latest action and elapsed time. Sources: bridge event spool, loopback hooks port <code>127.0.0.1:47821</code>, JSONL log tailers and a process-alive fallback. Floating alerts for approvals and failures; focus the app window or terminate fallback processes.</p>
+      </article>
+      <article class="card">
+        <h3>Templates, command line, bilingual UI &amp; diagnostics</h3>
+        <p>Eight built-in server templates, one-line command quick add with Windows quoting rules, Simplified Chinese / English UI (or follow system) with runtime text translation, and one-click redacted diagnostics export (<code>mcpwb-diagnostics/1</code>) that never includes commands, URLs, env values or secrets.</p>
       </article>
     </div>
   </div>
@@ -214,9 +227,9 @@ msiexec /i McpWorkbenchSetup.msi /qn</code></pre>
       </article>
       <article class="dl-card">
         <h3>Portable build</h3>
-        <p class="dl-file">McpWorkbench-1.0.0-win-x64.zip</p>
+        <p class="dl-file">McpWorkbench-1.1.0-win-x64.zip</p>
         <p>Unzip to get <code>McpWorkbench.exe</code> and <code>mcpwb-bridge.exe</code>; keep them in the same folder. Managed-mode exports point at the bridge in that same folder.</p>
-        <pre><code>Get-FileHash .\McpWorkbench-1.0.0-win-x64.zip -Algorithm SHA256
+        <pre><code>Get-FileHash .\McpWorkbench-1.1.0-win-x64.zip -Algorithm SHA256
 # compare with SHA256SUMS.txt</code></pre>
       </article>
       <article class="dl-card">
@@ -258,7 +271,7 @@ msiexec /i McpWorkbenchSetup.msi /qn</code></pre>
 <footer class="footer">
   <div class="wrap foot-grid">
     <div>
-      <a class="brand" href="index.html"><span class="logo">M</span><span>McpWorkbench</span></a>
+      <a class="brand" href="index.html"><span class="logo"><img src="assets/logo.png" alt="McpWorkbench" width="32" height="32"></span><span>McpWorkbench</span></a>
       <p class="foot-note">A local-first workbench for MCP configuration and runtime. Open source under the MIT license.</p>
     </div>
     <div class="foot-links">

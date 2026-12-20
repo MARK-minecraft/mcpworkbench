@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -107,13 +107,13 @@ public partial class EditServerViewModel : ObservableObject
     /// <summary>SSE 或 Streamable HTTP 都属于远程端点，共用 URL 与请求头编辑区。</summary>
     public bool IsRemote => !IsStdio;
 
-    public EditServerViewModel(ServerDefinition? existing, ServerService servers, AppBus bus, string maskStyle)
+    public EditServerViewModel(ServerDefinition? existing, ServerService servers, AppBus bus, string maskStyle, bool isNew = false)
     {
-        _existing = existing?.Clone();
+        _existing = isNew ? null : existing?.Clone();
         _servers = servers;
         _bus = bus;
         _maskStyle = string.IsNullOrWhiteSpace(maskStyle) ? "dots_tail" : maskStyle;
-        WindowTitle = existing is null ? "新建服务" : $"编辑服务 · {existing.Name}";
+        WindowTitle = existing is null || isNew ? "新建服务" : $"编辑服务 · {existing.Name}";
 
         if (existing is not null)
         {

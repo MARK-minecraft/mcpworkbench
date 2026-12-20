@@ -17,6 +17,9 @@
         <DataTemplate DataType="{x:Type vm:TestBenchViewModel}">
             <pages:TestBenchPage />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AgentViewModel}">
+            <pages:AgentsPage />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:SnapshotsViewModel}">
             <pages:SnapshotsPage />
         </DataTemplate>
@@ -50,8 +53,15 @@
             <Border Grid.Column="0" Background="White" CornerRadius="12" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="16,14,16,6">
-                        <TextBlock Text="MCP 工作台" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
-                        <TextBlock Text="本地配置 · 进程托管 · 风险审计" Style="{StaticResource MutedText}" FontSize="11.5" Margin="0,3,0,0" />
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="30" Height="30" CornerRadius="8" Background="White" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" Margin="0,0,9,0">
+                                <Image Source="Assets/logo.png" Margin="4" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="MCP 工作台" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                                <TextBlock Text="本地配置 · 进程托管 · 风险审计" Style="{StaticResource MutedText}" FontSize="11" Margin="0,1,0,0" />
+                            </StackPanel>
+                        </StackPanel>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="14,8,14,12">
                         <Border Height="1" Background="{StaticResource BorderBrush2}" Margin="0,0,0,9" />
