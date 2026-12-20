@@ -242,7 +242,7 @@ public sealed class JsonlExportAuditSink : IExportAuditSink
             {
                 lines = reader.ReadToEnd().Split('\n');
             }
-            foreach (var line in lines.Reverse())
+            foreach (var line in Enumerable.Reverse(lines))
             {
                 if (result.Count >= Math.Max(1, limit)) break;
                 if (string.IsNullOrWhiteSpace(line)) continue;
