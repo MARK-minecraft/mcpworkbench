@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.1.1（2026-12-20）
+
+### 修复
+- **英文界面切换后仍显示中文**：重写运行时 WPF 翻译器（`UiTextTranslator`），由“Loaded 事件钩子”改为 200ms 定时扫描已打开窗口可视树与 Popup 弹出层（`TextBlock`、`Run`、`ContentControl`/`Presenter` 字符串内容、`HeaderedContentControl`、WPF-UI `TitleBar` 标题、工具提示、`DataGrid` 列头），仍用 `SetCurrentValue` 保留数据绑定；绑定文本更新、虚拟列表行与新打开的对话框都能自动翻译。
+- 英文目录修订：`高风险服务` → `High-risk services`、`风险分布` → `Risk distribution`、` 个 · ` 不再误译为 `indivual ·`，品牌副标题缩短为 `Local · Managed · Audited`。
+- Agent 看板不再复活陈旧会话：启动回放只保留最近 12 小时内的事件，日志适配器首次发现旧文件直接跳过（已跟踪文件继续增量 tail），避免数月前的 Claude Code 日志显示为“运行中 · 4000+ 小时”。
+
 ## v1.1.0（2026-12-20）
 
 ### 品牌与界面

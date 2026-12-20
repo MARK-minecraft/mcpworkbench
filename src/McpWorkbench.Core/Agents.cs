@@ -1141,7 +1141,8 @@ public sealed class AgentMonitorService : IAsyncDisposable, IDisposable
                 try
                 {
                     var ev = JsonSerializer.Deserialize<AgentEvent>(line);
-                    if (ev is not null) _tracker.Apply(ev);
+                    // 超过 12 小时的历史事件不再回放，避免陈旧“运行中/等待确认”长期滞留看板
+                    if (ev is not null && DateTimeOffset.Now - ev.Ts <= TimeSpan.FromHours(12)) _tracker.Apply(ev);
                 }
                 catch (JsonException) { /* 损坏行忽略 */ }
             }
@@ -1160,6 +1161,13 @@ public sealed class AgentMonitorService : IAsyncDisposable, IDisposable
             if (!string.IsNullOrWhiteSpace(line)) yield return line;
     }
 
+    /// <summary>启动回放只读最近 12 小时内仍有写入的日志，避免把历史会话复活成“运行中”。</summary>
+    private static bool IsRecentlyActive(string file)
+    {
+        try { return DateTime.UtcNow - File.GetLastWriteTimeUtc(file) <= TimeSpan.FromHours(12); }
+        catch { return false; }
+    }
+
     private void SeedRecentLogs()
     {
         try
@@ -1167,7 +1175,7 @@ public sealed class AgentMonitorService : IAsyncDisposable, IDisposable
             foreach (var source in _sources)
             {
                 if (!Directory.Exists(source.Directory)) continue;
-                foreach (var file in EnumerateLogFiles(source).Take(12))
+                foreach (var file in EnumerateLogFiles(source).Where(IsRecentlyActive).Take(12))
                 {
                     if (IsUnderAgents(file)) continue;
                     foreach (var line in TailLines(file, 64 * 1024).TakeLast(60))
@@ -1252,6 +1260,8 @@ public sealed class AgentMonitorService : IAsyncDisposable, IDisposable
             foreach (var file in EnumerateLogFiles(source))
             {
                 if (IsUnderAgents(file)) continue;
+                // 首次发现的旧日志直接跳过（不建 offset、不读取）；已跟踪的文件继续增量 tail
+                if (!IsTracked(file) && !IsRecentlyActive(file)) continue;
                 TailFile(file, 1024 * 1024, line =>
                 {
                     var ev = AgentLogParser.ParseLine(line, source.Agent);
@@ -1259,6 +1269,11 @@ public sealed class AgentMonitorService : IAsyncDisposable, IDisposable
                 });
             }
         }
+    }
+
+    private bool IsTracked(string path)
+    {
+        lock (_ioGate) return _offsets.ContainsKey(path);
     }
 
     private void TailFile(string path, int maxInitialBytes, Action<string> handleLine)
