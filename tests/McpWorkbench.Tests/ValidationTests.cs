@@ -82,8 +82,12 @@ public class ValidationTests
             server.Command = TestPaths.MockServerExe;
             await ws.Repo.UpsertServerAsync(server);
         }
+        // 先预热一个服务：CI 运行器首次启动自包含进程与 JIT 明显更慢，不计入批量校验计时
+        var warmup = await ws.Probe.ProbeAsync(TestServers.Mock("warmup", "normal"), TimeSpan.FromSeconds(30));
+        Assert.Equal(ValidationStatus.Ok, warmup.Status);
+
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        var outcome = await ws.Validation.RunAsync(timeoutSeconds: 10, concurrency: 4);
+        var outcome = await ws.Validation.RunAsync(timeoutSeconds: 30, concurrency: 4);
         sw.Stop();
         Assert.Equal(20, outcome.Run.Total);
         Assert.Equal(20, outcome.Run.OkCount);

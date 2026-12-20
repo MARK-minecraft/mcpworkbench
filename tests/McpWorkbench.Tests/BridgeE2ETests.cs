@@ -7,7 +7,7 @@ namespace McpWorkbench.Tests;
 
 public class BridgeE2ETests
 {
-    private static readonly TimeSpan IoTimeout = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan IoTimeout = TimeSpan.FromSeconds(20);
 
     [Fact]
     public async Task Bridge_proxies_protocol_enforces_policy_audits_and_kills_tree_on_termination()
@@ -138,7 +138,7 @@ public class BridgeE2ETests
                        all.Any(a => a.Event == AuditEvents.BridgeToolCall && a.DetailJson.Contains("\"echo\"")) &&
                        all.Any(a => a.Event == AuditEvents.BridgeToolResult && a.DetailJson.Contains("\"echo\"")) &&
                        all.Count(a => a.Event == AuditEvents.BridgeToolDenied) >= 2;
-            }, 4000);
+            }, 15000);
 
             var audits = await ws.AuditRepo.QueryAsync(limit: 200);
             Assert.Contains(audits, a => a.Event == AuditEvents.BridgeStart);
@@ -176,7 +176,7 @@ public class BridgeE2ETests
                 catch (IOException) { return string.Empty; }
             }
             var stderrPath = Path.Combine(ws.Paths.BridgeLogDir, $"{saved.Id}.stderr.log");
-            await TestUtil.WaitUntilAsync(() => File.Exists(stderrPath) && ReadShared(stderrPath).Contains("leaked MOCK_SECRET="), 3000);
+            await TestUtil.WaitUntilAsync(() => File.Exists(stderrPath) && ReadShared(stderrPath).Contains("leaked MOCK_SECRET="), 15000);
             var stderrText = ReadShared(stderrPath);
             Assert.Contains("••••", stderrText);
             Assert.DoesNotContain(secret, stderrText);

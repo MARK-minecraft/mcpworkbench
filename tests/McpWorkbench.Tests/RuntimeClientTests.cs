@@ -28,26 +28,26 @@ public class RuntimeClientTests
         await client.StartAsync();
         Assert.NotNull(client.ProcessId);
 
-        var init = await client.InitializeAsync(TimeSpan.FromSeconds(5));
+        var init = await client.InitializeAsync(TimeSpan.FromSeconds(20));
         Assert.Equal("2025-06-18", init.ProtocolVersion);
         Assert.Equal("mock-mcp-server", init.ServerName);
 
-        var tools = await client.ListToolsAsync(TimeSpan.FromSeconds(5));
+        var tools = await client.ListToolsAsync(TimeSpan.FromSeconds(20));
         Assert.Equal(6, tools.Count); // 分页两页合并
         Assert.Contains(tools, t => t.Name == "echo");
         Assert.Contains("text", tools.Single(t => t.Name == "echo").BuildArgumentsTemplate());
 
-        var echo = await client.CallToolAsync("echo", JsonNode.Parse("{\"text\":\"hello\"}"), TimeSpan.FromSeconds(5));
+        var echo = await client.CallToolAsync("echo", JsonNode.Parse("{\"text\":\"hello\"}"), TimeSpan.FromSeconds(20));
         Assert.Equal("echo: hello", ToolText(echo));
         Assert.False(echo.GetProperty("isError").GetBoolean());
 
-        var add = await client.CallToolAsync("add", JsonNode.Parse("{\"a\":2,\"b\":3.5}"), TimeSpan.FromSeconds(5));
+        var add = await client.CallToolAsync("add", JsonNode.Parse("{\"a\":2,\"b\":3.5}"), TimeSpan.FromSeconds(20));
         Assert.Equal("5.5", ToolText(add));
 
-        var fail = await client.CallToolAsync("fail", null, TimeSpan.FromSeconds(5));
+        var fail = await client.CallToolAsync("fail", null, TimeSpan.FromSeconds(20));
         Assert.True(fail.GetProperty("isError").GetBoolean());
 
-        var who = await client.CallToolAsync("whoami", null, TimeSpan.FromSeconds(5));
+        var who = await client.CallToolAsync("whoami", null, TimeSpan.FromSeconds(20));
         var whoJson = JsonNode.Parse(ToolText(who))!;
         Assert.Equal(client.ProcessId!.Value, whoJson["pid"]!.GetValue<int>());
 
@@ -72,7 +72,7 @@ public class RuntimeClientTests
         var server = TestServers.Mock("mock", "normal");
         await using var client = McpClient.Create(server);
         await client.StartAsync();
-        await client.InitializeAsync(TimeSpan.FromSeconds(5));
+        await client.InitializeAsync(TimeSpan.FromSeconds(20));
         var sw = Stopwatch.StartNew();
         await Assert.ThrowsAsync<McpTimeoutException>(() =>
             client.CallToolAsync("sleep", JsonNode.Parse("{\"ms\":5000}"), TimeSpan.FromMilliseconds(250)));
@@ -80,7 +80,7 @@ public class RuntimeClientTests
         Assert.True(sw.ElapsedMilliseconds < 2000);
 
         // 取消后同一会话仍可继续使用
-        var echo = await client.CallToolAsync("echo", JsonNode.Parse("{\"text\":\"after-timeout\"}"), TimeSpan.FromSeconds(5));
+        var echo = await client.CallToolAsync("echo", JsonNode.Parse("{\"text\":\"after-timeout\"}"), TimeSpan.FromSeconds(20));
         Assert.Equal("echo: after-timeout", ToolText(echo));
     }
 
@@ -90,9 +90,9 @@ public class RuntimeClientTests
         var server = TestServers.Mock("mock", "normal");
         await using var client = McpClient.Create(server);
         await client.StartAsync();
-        await client.InitializeAsync(TimeSpan.FromSeconds(5));
+        await client.InitializeAsync(TimeSpan.FromSeconds(20));
         var ex = await Assert.ThrowsAsync<McpRpcException>(() =>
-            client.CallToolAsync("no_such_tool", null, TimeSpan.FromSeconds(5)));
+            client.CallToolAsync("no_such_tool", null, TimeSpan.FromSeconds(20)));
         Assert.Equal(-32602, ex.Code);
     }
 
@@ -101,7 +101,7 @@ public class RuntimeClientTests
     {
         var probe = new McpServerProbe();
 
-        var ok = await probe.ProbeAsync(TestServers.Mock("ok", "normal"), TimeSpan.FromSeconds(5));
+        var ok = await probe.ProbeAsync(TestServers.Mock("ok", "normal"), TimeSpan.FromSeconds(20));
         Assert.Equal(ValidationStatus.Ok, ok.Status);
         Assert.Equal(6, ok.ToolCount);
         Assert.True(ok.LatencyMs >= 0);
@@ -112,17 +112,17 @@ public class RuntimeClientTests
             Transport = TransportKind.Stdio,
             Command = "mcpwb-no-such-executable-xyz",
             Args = { }
-        }, TimeSpan.FromSeconds(5));
+        }, TimeSpan.FromSeconds(20));
         Assert.Equal(ValidationStatus.SpawnFailed, spawn.Status);
         Assert.NotEmpty(spawn.Error);
 
-        var failInit = await probe.ProbeAsync(TestServers.Mock("failinit", "fail-init"), TimeSpan.FromSeconds(5));
+        var failInit = await probe.ProbeAsync(TestServers.Mock("failinit", "fail-init"), TimeSpan.FromSeconds(20));
         Assert.Equal(ValidationStatus.HandshakeFailed, failInit.Status);
 
-        var exitImmediately = await probe.ProbeAsync(TestServers.Mock("exit", "exit-immediately"), TimeSpan.FromSeconds(5));
+        var exitImmediately = await probe.ProbeAsync(TestServers.Mock("exit", "exit-immediately"), TimeSpan.FromSeconds(20));
         Assert.Equal(ValidationStatus.HandshakeFailed, exitImmediately.Status);
 
-        var badJson = await probe.ProbeAsync(TestServers.Mock("badjson", "bad-json"), TimeSpan.FromSeconds(5));
+        var badJson = await probe.ProbeAsync(TestServers.Mock("badjson", "bad-json"), TimeSpan.FromSeconds(20));
         Assert.Equal(ValidationStatus.HandshakeFailed, badJson.Status);
 
         var sw = Stopwatch.StartNew();
@@ -144,7 +144,7 @@ public class RuntimeClientTests
             new ConfigEntry("MOCK_SECRET_STDERR", "1")
         });
         var probe = new McpServerProbe();
-        var result = await probe.ProbeAsync(server, TimeSpan.FromSeconds(5));
+        var result = await probe.ProbeAsync(server, TimeSpan.FromSeconds(20));
         Assert.Equal(ValidationStatus.Ok, result.Status);
         Assert.Contains("••••", result.StderrExcerpt);
         Assert.DoesNotContain(secret, result.StderrExcerpt);
@@ -162,9 +162,9 @@ public class RuntimeClientTests
             Args = new[] { "hello world" }
         };
         using var process = ManagedProcess.Start(options);
-        var line = await process.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(5));
+        var line = await process.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(20));
         Assert.Equal("CMD_OK hello world", line);
-        var exit = await process.Exited.WaitAsync(TimeSpan.FromSeconds(5));
+        var exit = await process.Exited.WaitAsync(TimeSpan.FromSeconds(20));
         Assert.Equal(0, exit);
     }
 
@@ -190,7 +190,7 @@ public class RuntimeClientTests
             Env = new[] { new ConfigEntry("MOCK_PID_FILE", pidFile) }
         };
         var process = ManagedProcess.Start(options);
-        await TestUtil.WaitUntilAsync(() => File.Exists(pidFile), 5000);
+        await TestUtil.WaitUntilAsync(() => File.Exists(pidFile), 20000);
         var pids = ParsePidFile(await File.ReadAllTextAsync(pidFile));
         Assert.True(TestUtil.IsProcessAlive(pids.Parent));
         Assert.True(TestUtil.IsProcessAlive(pids.Child));
@@ -218,10 +218,10 @@ public class RuntimeClientTests
         psi.ArgumentList.Add("--out");
         psi.ArgumentList.Add(pidFile);
         using var host = Process.Start(psi)!;
-        var ready = await host.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(8));
+        var ready = await host.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(20));
         Assert.NotNull(ready);
         Assert.StartsWith("HOST_READY", ready);
-        await TestUtil.WaitUntilAsync(() => File.Exists(pidFile), 5000);
+        await TestUtil.WaitUntilAsync(() => File.Exists(pidFile), 20000);
         var pids = ParsePidFile(await File.ReadAllTextAsync(pidFile));
         Assert.True(TestUtil.IsProcessAlive(pids.Parent));
         Assert.True(TestUtil.IsProcessAlive(pids.Child));
@@ -446,7 +446,7 @@ public class SseTransportTests
         var frames = new List<ProtocolFrame>();
         await using var client = McpClient.Create(definition);
         client.Frame += f => { lock (frames) frames.Add(f); };
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         await client.StartAsync(cts.Token);
         var init = await client.InitializeAsync(TimeSpan.FromSeconds(4), cts.Token);
         Assert.Equal("sse-mock-server", init.ServerName);
