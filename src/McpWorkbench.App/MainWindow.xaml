@@ -1,0 +1,87 @@
+﻿<ui:FluentWindow x:Class="McpWorkbench.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:vm="clr-namespace:McpWorkbench.App.ViewModels"
+        xmlns:pages="clr-namespace:McpWorkbench.App.Pages"
+        Title="McpWorkbench" Width="1320" Height="840" MinWidth="1120" MinHeight="700"
+        WindowStartupLocation="CenterScreen" ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica"
+        Background="{StaticResource AppBg}" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" Icon="Assets/app.ico">
+    <ui:FluentWindow.Resources>
+        <DataTemplate DataType="{x:Type vm:OverviewViewModel}">
+            <pages:OverviewPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ServersViewModel}">
+            <pages:ServersPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TestBenchViewModel}">
+            <pages:TestBenchPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SnapshotsViewModel}">
+            <pages:SnapshotsPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ExportsViewModel}">
+            <pages:ExportsPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AuditViewModel}">
+            <pages:AuditPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+            <pages:SettingsPage />
+        </DataTemplate>
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="46" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="McpWorkbench" />
+
+        <Grid Grid.Row="1" Margin="14,2,14,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="216" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧导航 -->
+            <Border Grid.Column="0" Background="White" CornerRadius="12" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="16,14,16,6">
+                        <TextBlock Text="MCP 工作台" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                        <TextBlock Text="本地配置 · 进程托管 · 风险审计" Style="{StaticResource MutedText}" FontSize="11.5" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="14,8,14,12">
+                        <Border Height="1" Background="{StaticResource BorderBrush2}" Margin="0,0,0,9" />
+                        <TextBlock Text="本地离线 · SQLite 主库" Style="{StaticResource MutedText}" FontSize="11" />
+                        <TextBlock Text="{Binding DataDir}" Style="{StaticResource MutedText}" FontSize="10.5" Margin="0,2,0,0"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding DataDir}" />
+                        <TextBlock Text="{Binding VersionText}" Style="{StaticResource MutedText}" FontSize="10.5" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <ListBox Style="{StaticResource NavList}" ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav, Mode=TwoWay}" Margin="0,4,0,0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Glyph}" Width="26" FontSize="14" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Title}" FontSize="13.5" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- 内容区 -->
+            <ContentControl Grid.Column="2" Content="{Binding CurrentPage}" Focusable="False" />
+
+            <!-- Toast 提示 -->
+            <Border Grid.ColumnSpan="3" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,4"
+                    Padding="18,10" CornerRadius="8" Background="#1F2937" IsHitTestVisible="False"
+                    Visibility="{Binding ToastVisible, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding ToastMessage}" Foreground="White" FontSize="13" TextWrapping="Wrap" MaxWidth="680" />
+            </Border>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

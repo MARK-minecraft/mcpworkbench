@@ -1,0 +1,163 @@
+<UserControl x:Class="McpWorkbench.App.Pages.ExportsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,2,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="导出中心" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="单向导出到宿主配置：先预览脱敏 diff，再经临时文件原子替换并备份旧文件；重复导出幂等且不写主库。" Style="{StaticResource PageSubtitle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="添加目标" Command="{Binding AddTargetCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
+                <Button Content="预览差异" Command="{Binding PreviewCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
+                <Button Content="执行导出" Command="{Binding ExportCommand}" Style="{StaticResource PrimaryButton}" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="10,10,10,6" Margin="0,0,0,12">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusText}" Style="{StaticResource MutedText}" Margin="6,6,0,2" />
+                <DataGrid Style="{StaticResource Grid}" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget, Mode=TwoWay}"
+                          MaxHeight="170" RowHeight="42" SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="宿主" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding HostText}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding ScopeText}" Style="{StaticResource MutedText}" FontSize="11" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="配置文件路径" Width="2*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Path}" FontFamily="Cascadia Mono, Consolas, Courier New" FontSize="11.5"
+                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="模式" Width="170">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding ModeText}" Foreground="{Binding ModeForeground}" FontSize="12" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="状态" Width="76">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource BadgeBorder}" Background="{Binding EnabledBackground}">
+                                        <TextBlock Text="{Binding EnabledText}" Foreground="{Binding EnabledForeground}" FontSize="11" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="操作" Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="编辑" Style="{StaticResource SmallButton}" Margin="0,0,4,0"
+                                                Command="{Binding DataContext.EditTargetCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                        <Button Content="启停" Style="{StaticResource SmallButton}" Margin="0,0,4,0"
+                                                Command="{Binding DataContext.ToggleEnabledCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                        <Button Content="模式" Style="{StaticResource SmallButton}" Margin="0,0,4,0"
+                                                ToolTip="在兼容模式与托管模式之间切换"
+                                                Command="{Binding DataContext.ToggleManagedCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                        <Button Content="删除" Style="{StaticResource SmallDangerButton}"
+                                                Command="{Binding DataContext.DeleteTargetCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.35*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="0.9*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="导出预览与结果" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+                        <TextBlock Text="{Binding PreviewSummary}" TextWrapping="Wrap" LineHeight="20" Foreground="{StaticResource TextBrush}" />
+                        <TextBlock Text="{Binding PreviewWarnings}" Foreground="{StaticResource WarnFg}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Visibility="{Binding HasPreviewWarnings, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock Text="{Binding PreviewHighRisk}" Foreground="#B42318" TextWrapping="Wrap" Margin="0,6,0,0"
+                                   Visibility="{Binding HasPreviewHighRisk, Converter={StaticResource BoolToVis}}" />
+
+                        <Border Background="#FBFCFD" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,12,0,0"
+                                Visibility="{Binding ShowPreview, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="脱敏差异（- 旧文件 / + 新文件；机密值仅显示掩码）" Style="{StaticResource MutedText}" FontSize="11.5" Margin="2,0,0,6" />
+                                <ItemsControl ItemsSource="{Binding PreviewDiff}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{Binding Background}">
+                                                <TextBlock Text="{Binding Display}" FontFamily="Cascadia Mono, Consolas, Courier New" FontSize="11.5"
+                                                           Foreground="{Binding Foreground}" TextWrapping="Wrap" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{StaticResource SubtleBg}" CornerRadius="8" Padding="12,10" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="最近一次导出结果" Style="{StaticResource FieldLabel}" />
+                                <TextBlock Text="{Binding LastResultText}" TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource TextBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="14,12">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock Text="导出审计" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="{Binding AuditHint}" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding ExportAuditRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,9" ToolTip="{Binding Detail}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="92" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding TimeText}" Style="{StaticResource MutedText}" FontSize="11.5" VerticalAlignment="Center" />
+                                        <Border Grid.Column="1" Style="{StaticResource BadgeBorder}" Background="{Binding LevelBackground}" Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding LevelText}" Foreground="{Binding LevelForeground}" FontSize="11" />
+                                        </Border>
+                                        <TextBlock Grid.Column="2" Text="{Binding Event}" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

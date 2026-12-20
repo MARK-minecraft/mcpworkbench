@@ -1,0 +1,176 @@
+<ui:FluentWindow x:Class="McpWorkbench.App.Dialogs.EditServerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="{Binding WindowTitle}" Width="680" Height="640" MinWidth="600" MinHeight="540"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize" ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="Mica" Background="#F7F9FB" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13"
+        ShowInTaskbar="False">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="44" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar Grid.Row="0" Title="{Binding WindowTitle}" />
+
+        <TabControl Grid.Row="1" Margin="16,4,16,0" Background="White" BorderBrush="{StaticResource BorderBrush2}">
+            <!-- 基础 -->
+            <TabItem Header="  基础  ">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="服务名称（唯一，不超过 80 字符）" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}" />
+                        <TextBlock Text="描述 / 备注" Style="{StaticResource FieldLabel}" Margin="0,14,0,4" />
+                        <TextBox Text="{Binding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" Height="90" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" />
+                        <Border Background="{StaticResource SubtleBg}" CornerRadius="8" Padding="12,10" Margin="0,18,0,0">
+                            <StackPanel>
+                                <TextBlock Text="关于主库与机密" Style="{StaticResource SectionTitle}" FontSize="13" />
+                                <TextBlock Style="{StaticResource MutedText}" Margin="0,5,0,0"
+                                           Text="• 配置保存在本地 SQLite 主库；除你主动检查软件更新外，应用不会发起任何出站请求。&#x0a;• 环境变量与请求头中的机密值使用 Windows DPAPI（当前用户）加密后落库，日志与审计中永不出现明文。&#x0a;• 界面默认以“•••• + 末 4 位”掩码显示机密（可在设置中改为仅显示末 4 位）。&#x0a;• 每次保存都会先自动评估风险等级；高风险服务启用前会要求确认并写入审计日志。" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 传输 -->
+            <TabItem Header="  传输  ">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <RadioButton GroupName="Transport" Content="stdio（本机子进程）" IsChecked="{Binding IsStdio, Mode=TwoWay}" VerticalContentAlignment="Center" Margin="0,0,16,0" />
+                            <RadioButton GroupName="Transport" Content="SSE（旧版远程流）" IsChecked="{Binding IsSse, Mode=TwoWay}" VerticalContentAlignment="Center" Margin="0,0,16,0" />
+                            <RadioButton GroupName="Transport" Content="Streamable HTTP（远程）" IsChecked="{Binding IsHttp, Mode=TwoWay}" VerticalContentAlignment="Center" />
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsStdio, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="启动命令（可执行文件名或完整路径，.cmd/.bat 自动经 cmd.exe 启动）" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Command, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}" />
+                            <TextBlock Text="参数（每行一个，按 Windows 命令行规则自动加引号转义）" Style="{StaticResource FieldLabel}" Margin="0,14,0,4" />
+                            <TextBox Text="{Binding ArgsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource InputMultiline}" Height="110" />
+                            <TextBlock Text="工作目录（可选）" Style="{StaticResource FieldLabel}" Margin="0,14,0,4" />
+                            <TextBox Text="{Binding Cwd, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}" />
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsRemote, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="服务端点 URL（http:// 或 https://）" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}" />
+                            <Border Background="{StaticResource SubtleBg}" CornerRadius="8" Padding="12,10" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                                               Text="• Streamable HTTP：向单一端点 POST JSON-RPC，Accept 同时声明 application/json 与 text/event-stream，响应按 Content-Type 以 JSON 或 SSE 流返回；自动回传 Mcp-Session-Id 与 MCP-Protocol-Version，断开时尽力 DELETE 终止会话。" />
+                                    <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,5,0,0"
+                                               Text="• SSE（2024-11-05 旧版）：先 GET 事件流取得 endpoint，再 POST 并从 message 事件读取响应，仅用于兼容旧服务。" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 环境变量 / 请求头 -->
+            <TabItem Header="  环境变量  ">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18">
+                    <StackPanel>
+                        <StackPanel Visibility="{Binding IsStdio, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,8"
+                                       Text="传给 stdio 子进程的环境变量。机密值默认掩码显示，点击“修改”后才展示明文以便编辑；键名包含 TOKEN / SECRET / PASSWORD 等会自动标记为机密。" />
+                            <ItemsControl ItemsSource="{Binding Env}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="170" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox Grid.Column="0" Text="{Binding Key, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}" Margin="0,0,8,0" ToolTip="环境变量名" />
+                                            <TextBox Grid.Column="1" Text="{Binding DisplayValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsMasked}" Style="{StaticResource Input}" Margin="0,0,8,0" ToolTip="环境变量值（机密值掩码显示）" />
+                                            <Button Grid.Column="2" Content="{Binding ToggleText}" Command="{Binding ToggleRevealCommand}" Style="{StaticResource SmallButton}" Margin="0,0,6,0" MinWidth="48" />
+                                            <CheckBox Grid.Column="3" Content="机密" IsChecked="{Binding IsSecret, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                            <Button Grid.Column="4" Content="移除" Style="{StaticResource SmallButton}"
+                                                    Command="{Binding DataContext.RemoveEnvCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Content="＋ 添加环境变量" Command="{Binding AddEnvCommand}" Style="{StaticResource SmallButton}" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsRemote, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,8"
+                                       Text="随远程请求发送的 HTTP 请求头（例如 Authorization），SSE 与 Streamable HTTP 通用。标记为机密的请求头同样以 DPAPI 加密落库，并在预览、日志与审计中掩码。" />
+                            <ItemsControl ItemsSource="{Binding Headers}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="170" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox Grid.Column="0" Text="{Binding Key, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}" Margin="0,0,8,0" ToolTip="请求头名称" />
+                                            <TextBox Grid.Column="1" Text="{Binding DisplayValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsMasked}" Style="{StaticResource Input}" Margin="0,0,8,0" ToolTip="请求头值（机密值掩码显示）" />
+                                            <Button Grid.Column="2" Content="{Binding ToggleText}" Command="{Binding ToggleRevealCommand}" Style="{StaticResource SmallButton}" Margin="0,0,6,0" MinWidth="48" />
+                                            <CheckBox Grid.Column="3" Content="机密" IsChecked="{Binding IsSecret, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                            <Button Grid.Column="4" Content="移除" Style="{StaticResource SmallButton}"
+                                                    Command="{Binding DataContext.RemoveHeaderCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Content="＋ 添加请求头" Command="{Binding AddHeaderCommand}" Style="{StaticResource SmallButton}" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 风险权限 -->
+            <TabItem Header="  风险权限  ">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18">
+                    <StackPanel>
+                        <Border Background="{Binding RiskBackground}" CornerRadius="8" Padding="14,12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding RiskLevelText}" FontSize="16" FontWeight="SemiBold" Foreground="{Binding RiskForeground}" />
+                                    <TextBlock Text="{Binding RiskScoreText}" Foreground="{Binding RiskForeground}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding RiskTagsText}" Foreground="{Binding RiskForeground}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding RiskReasonsText}" Foreground="{Binding RiskForeground}" Margin="0,6,0,0" TextWrapping="Wrap" LineHeight="19" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Style="{StaticResource MutedText}" Margin="0,8,0,14"
+                                   Text="风险标签实时随配置变化：local_command（stdio 会在本机启动进程）、file_access（命令/参数/目录含路径）、network_access（SSE、Streamable HTTP 或网络地址配置）、secret_env（含机密条目，随请求头外发再加权）。高风险服务在启用、导出、工具调用前强制弹出确认并写入审计。" />
+
+                        <TextBlock Text="工具白名单（allow，每行一个；留空表示不限制）" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding ToolAllowText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource InputMultiline}" Height="82" />
+                        <TextBlock Text="工具黑名单（deny，每行一个；优先于白名单，仅托管模式桥接进程强制执行）" Style="{StaticResource FieldLabel}" Margin="0,14,0,4" />
+                        <TextBox Text="{Binding ToolDenyText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource InputMultiline}" Height="82" />
+                        <TextBlock Style="{StaticResource MutedText}" Margin="0,8,0,0"
+                                   Text="导出为托管模式时，宿主只会看到桥接命令 mcpwb-bridge --server &lt;id&gt;；真实的命令、参数、环境变量与机密仍保存在本地主库中，由桥接进程读取并强制执行这里的工具级黑白名单。" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <Grid Grid.Row="2" Margin="18,12,18,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{Binding ErrorText}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Content="取消" Command="{Binding CancelCommand}" Style="{StaticResource SecondaryButton}" MinWidth="84" Margin="0,0,8,0" IsCancel="True" />
+                <Button Content="保存" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" MinWidth="96" IsDefault="True" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <!--
+    McpWorkbench 按用户安装的 MSI（无需管理员权限）。
+    默认安装到 %LOCALAPPDATA%\Programs\McpWorkbench\，并在开始菜单创建快捷方式。
+    构建参数：-d Version=1.0.0 -d PublishDir=<publish 目录绝对路径> -d AboutUrl=<项目主页>
+  -->
+
+  <Package
+      Name="McpWorkbench"
+      Manufacturer="McpWorkbench"
+      Version="$(var.Version)"
+      UpgradeCode="8CD1B7AA-70AD-41A8-8870-AA7403F323A3"
+      Scope="perUser"
+      Language="2052"
+      Codepage="65001"
+      InstallerVersion="500">
+
+    <SummaryInformation Description="McpWorkbench - 本地 MCP 配置与运行时工作台" />
+    <MajorUpgrade DowngradeErrorMessage="已安装更高版本的 McpWorkbench，安装程序不会将其降级。" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="$(var.AboutUrl)" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(var.PublishDir)\..\src\McpWorkbench.App\Assets\app.ico" />
+
+    <Feature Id="Main" Title="McpWorkbench" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="McpWorkbench" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppMenuFolder" Name="McpWorkbench" />
+    </StandardDirectory>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component Id="AppExe" Guid="AE994A3F-4648-4B49-BD43-1419B130C7A4">
+        <File Id="McpWorkbenchExe" Source="$(var.PublishDir)\McpWorkbench.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="BridgeExe" Guid="B14D275D-FC33-4FCF-9D9E-00CFBDA2EAB0">
+        <File Id="BridgeExe" Source="$(var.PublishDir)\mcpwb-bridge.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Component Id="StartMenuShortcut" Directory="AppMenuFolder" Guid="4004FBD9-62AF-48A5-AC6E-AFC23664EEEB">
+      <Shortcut Id="StartMenuShortcut" Name="McpWorkbench" Description="本地 MCP 配置与运行时工作台"
+                Target="[INSTALLFOLDER]McpWorkbench.exe" WorkingDirectory="INSTALLFOLDER" />
+      <RemoveFolder Id="RemoveAppMenuFolder" Directory="AppMenuFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\McpWorkbench" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Fragment>
+
+</Wix>

@@ -1,0 +1,117 @@
+<UserControl x:Class="McpWorkbench.App.Pages.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="820" HorizontalAlignment="Left" Margin="0,2,0,12">
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock Text="设置" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="超时、掩码样式与本地数据目录。所有数据仅保存在本机。" Style="{StaticResource PageSubtitle}" />
+            </StackPanel>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="测试与校验" Style="{StaticResource SectionTitle}" Margin="0,0,0,10" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="测试台请求超时（秒，1–300）" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding RequestTimeoutSeconds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}" Width="160" HorizontalAlignment="Left" />
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,5,0,0" Text="用于测试台的初始化、tools/list 与 tools/call 请求；超时后自动发送取消通知，会话仍可继续使用。" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="批量校验单服务超时（秒，1–120）" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding ValidationTimeoutSeconds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}" Width="160" HorizontalAlignment="Left" />
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,5,0,0" Text="批量校验固定 4 路并发，逐项记录 ok / spawn_failed / handshake_failed / timeout 四种状态。" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="机密掩码样式" Style="{StaticResource FieldLabel}" Margin="0,16,0,4" />
+                    <ComboBox ItemsSource="{Binding MaskOptions}" SelectedItem="{Binding SelectedMaskOption, Mode=TwoWay}"
+                              DisplayMemberPath="Label" Style="{StaticResource Combo}" Width="260" HorizontalAlignment="Left" />
+                    <Border Background="{StaticResource SubtleBg}" CornerRadius="8" Padding="12,10" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource MutedText}" Text="掩码预览（示例机密 sk-demo-secret-9x7q）：" />
+                            <TextBlock Margin="0,6,0,0">
+                                <Run Text="默认样式：" Foreground="{StaticResource MutedBrush}" /><Run Text="{Binding DotsPreview, Mode=OneWay}" FontFamily="Cascadia Mono, Consolas, Courier New" FontWeight="SemiBold" />
+                                <Run Text="      仅末 4 位：" Foreground="{StaticResource MutedBrush}" /><Run Text="{Binding TailPreview, Mode=OneWay}" FontFamily="Cascadia Mono, Consolas, Courier New" FontWeight="SemiBold" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button Content="保存设置" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" MinWidth="102" />
+                        <TextBlock Text="{Binding SaveMessage}" Foreground="{StaticResource GreenFg}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" MaxWidth="560" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="软件更新" Style="{StaticResource SectionTitle}" Margin="0,0,0,10" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="当前版本" Style="{StaticResource FieldLabel}" Margin="0,0,0,10" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CurrentVersionText}" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="更新源地址" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding UpdateFeedUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}" ToolTip="updates.json 的 https 地址，留空表示未配置" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Content="检查更新" Command="{Binding CheckUpdateCommand}" Style="{StaticResource SecondaryButton}" IsEnabled="{Binding IsUpdateBusy, Converter={StaticResource InverseBool}}" />
+                        <Button Content="下载并安装更新" Command="{Binding InstallUpdateCommand}" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" IsEnabled="{Binding CanInstallUpdate}" />
+                        <TextBlock Text="{Binding UpdateProgressText}" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding UpdateStatus}" Style="{StaticResource MutedText}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource MutedText}" Margin="0,6,0,0" TextWrapping="Wrap"
+                               Text="更新源是 JSON 清单 updates.json（version / notes / url / sha256 / size），更新包 zip 内含 McpWorkbench.exe 与 mcpwb-bridge.exe。仅允许 https 地址；下载后先校验大小与 SHA-256 再解压，等待当前进程退出后替换安装目录文件并重启新版本。修改更新源后请先点击上方“保存设置”。" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="本地数据与路径" Style="{StaticResource SectionTitle}" Margin="0,0,0,10" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="数据目录" Style="{StaticResource FieldLabel}" Margin="0,0,0,8" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding DataRoot}" Style="{StaticResource MonoText}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="SQLite 主库" Style="{StaticResource FieldLabel}" Margin="0,0,0,8" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DatabaseInfo}" Style="{StaticResource MonoText}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="日志目录" Style="{StaticResource FieldLabel}" Margin="0,0,0,8" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding LogDir}" Style="{StaticResource MonoText}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="导出审计" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ExportAuditFile}" Style="{StaticResource MonoText}" FontSize="12" TextWrapping="Wrap" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource MutedText}" Margin="0,10,0,0"
+                               Text="默认目录为 %LOCALAPPDATA%\McpWorkbench\，可用环境变量 MCPWB_DATA_DIR 覆盖。主库启用 WAL 与 busy_timeout，界面与桥接进程可并发访问；导出过程只写目标配置文件与独立审计文件，不写主库。" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="安全与离线约定" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+                    <TextBlock Style="{StaticResource MutedText}" LineHeight="21"
+                               Text="• 默认离线：除你在测试台/批量校验中启动的 MCP 服务，以及你主动点击“检查更新 / 下载并安装更新”外，工作台不会发起任何出站网络请求。&#x0a;• 远程传输：SSE 与 Streamable HTTP 服务只在你主动连接测试、校验或由宿主调用时访问其端点；请求头中的机密值只随请求发送给该端点。&#x0a;• 机密保护：环境变量与请求头中的机密值用 Windows DPAPI（CurrentUser）加密后落库，界面、日志、审计与快照 diff 中只出现掩码。&#x0a;• 高风险确认不可关闭：高风险服务在启用、导出与工具调用前都会强制弹出确认并写入审计日志。&#x0a;• 进程回收：受管 stdio 进程全部加入启用 KILL_ON_JOB_CLOSE 的 JobObject，工作台或桥接进程被强制结束时，子进程树由操作系统一并清理。&#x0a;• 单向导出：导出服务只依赖只读仓储接口，代码层面禁止把宿主配置写回主库。" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

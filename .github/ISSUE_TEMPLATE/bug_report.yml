@@ -1,0 +1,71 @@
+name: 缺陷报告
+description: 报告可复现的问题或崩溃
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请勿在 Issue 中粘贴真实的机密、Token 或完整宿主配置，请先做脱敏。
+  - type: input
+    id: version
+    attributes:
+      label: McpWorkbench 版本
+      description: 设置页“当前版本”或安装包文件名
+      placeholder: "v1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: 安装方式
+      options:
+        - MSI 安装包
+        - 便携版（两个 exe）
+        - 源码运行
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: 相关传输
+      options:
+        - stdio
+        - Streamable HTTP
+        - SSE
+        - 与传输无关
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 …
+        2. 点击 …
+        3. 出现 …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 可附上报错截图；日志位于 %LOCALAPPDATA%\McpWorkbench\logs\（请先确认已脱敏）
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows 版本
+      placeholder: "Windows 11 23H2 x64"
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: 确认
+      options:
+        - label: 我已移除所有机密信息（Token、密码、内部地址等）
+          required: true

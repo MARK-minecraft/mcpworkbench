@@ -1,0 +1,37 @@
+<ui:FluentWindow x:Class="McpWorkbench.App.Dialogs.ExportTargetWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="{Binding WindowTitle}" Width="620" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize" ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica"
+        Background="White" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" ShowInTaskbar="False">
+    <StackPanel Margin="22,4,22,18">
+        <TextBlock Text="宿主类型" Style="{StaticResource FieldLabel}" />
+        <ComboBox ItemsSource="{Binding HostOptions}" SelectedItem="{Binding SelectedHostOption, Mode=TwoWay}"
+                  DisplayMemberPath="Label" Style="{StaticResource Combo}" />
+
+        <TextBlock Text="目标配置文件路径（导出只写入这里，宿主配置中的其它键会原样保留）" Style="{StaticResource FieldLabel}" Margin="0,14,0,4" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Text="{Binding Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}" />
+            <Button Grid.Column="1" Content="浏览…" Click="OnBrowse" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" />
+        </Grid>
+
+        <TextBlock Text="作用范围" Style="{StaticResource FieldLabel}" Margin="0,14,0,4" />
+        <ComboBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope, Mode=TwoWay}" Style="{StaticResource Combo}" Width="180" HorizontalAlignment="Left" />
+
+        <CheckBox Content="启用该导出目标（停用的目标不会出现在可导出状态）" IsChecked="{Binding Enabled, Mode=TwoWay}" Margin="0,16,0,0" />
+        <CheckBox Content="托管模式：导出时写入桥接命令 mcpwb-bridge，由桥接进程从主库读取真实配置并执行工具级黑白名单" IsChecked="{Binding Managed, Mode=TwoWay}" Margin="0,8,0,0" />
+        <TextBlock Style="{StaticResource MutedText}" Margin="25,6,0,0"
+                   Text="兼容模式会把真实 command / args / env / url 直接写入宿主配置（托管模式的桥接包装除外；SSE 与 Streamable HTTP 远程服务没有本地子进程，托管模式下仍导出直连地址并给出警告）。" />
+
+        <TextBlock Text="{Binding ErrorText}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,12,0,0" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="取消" Click="OnCancel" Style="{StaticResource SecondaryButton}" MinWidth="84" Margin="0,0,8,0" IsCancel="True" />
+            <Button Content="确定" Click="OnOk" Style="{StaticResource PrimaryButton}" MinWidth="84" IsDefault="True" />
+        </StackPanel>
+    </StackPanel>
+</ui:FluentWindow>

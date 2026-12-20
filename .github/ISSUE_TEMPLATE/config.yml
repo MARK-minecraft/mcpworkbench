@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞
+    url: https://github.com/MARK-minecraft/mcpworkbench/security/advisories/new
+    about: 请通过私密渠道报告安全漏洞，不要公开提交 Issue。
+  - name: 使用文档
+    url: https://mark-minecraft.github.io/mcpworkbench/
+    about: 安装、导入、传输、导出、托管桥接与更新说明。

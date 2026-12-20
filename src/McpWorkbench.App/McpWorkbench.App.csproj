@@ -1,0 +1,44 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>McpWorkbench</AssemblyName>
+    <RootNamespace>McpWorkbench.App</RootNamespace>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Product>McpWorkbench</Product>
+    <Description>本地 MCP 配置与运行时工作台</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\McpWorkbench.Core\McpWorkbench.Core.csproj" />
+    <ProjectReference Include="..\McpWorkbench.Data\McpWorkbench.Data.csproj" />
+    <ProjectReference Include="..\McpWorkbench.Runtime\McpWorkbench.Runtime.csproj" />
+    <ProjectReference Include="..\McpWorkbench.Bridge\mcpwb-bridge.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\**\*" />
+  </ItemGroup>
+
+  <!-- 本地开发构建时把桥接程序带到应用输出目录；发布（带 RID / 单文件）时由 scripts/publish.ps1 单独发布桥接并合并到发布目录。 -->
+  <Target Name="CopyBridgeOutput" AfterTargets="Build" Condition="'$(RuntimeIdentifier)' == '' and '$(PublishSingleFile)' != 'true'">
+    <ItemGroup>
+      <BridgeFiles Include="$(MSBuildProjectDirectory)\..\McpWorkbench.Bridge\bin\$(Configuration)\net8.0\mcpwb-bridge.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(BridgeFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

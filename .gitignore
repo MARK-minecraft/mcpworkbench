@@ -1,0 +1,39 @@
+# 构建产物
+bin/
+obj/
+publish/
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/
+
+# 测试与临时产物
+TestResults/
+testresults/
+*.trx
+coverage*.xml
+*.coverage
+scratch/
+*.wixpdb
+
+# 本地工具（WiX 由 publish.ps1 按需下载到 .tools\wix.exe）
+.tools/
+
+# 助手工作区与记忆
+.workbuddy/
+
+# 运行数据与日志（默认位于 %LOCALAPPDATA%\McpWorkbench，此处防止误提交本地重定向目录）
+workbench.db
+workbench.db-shm
+workbench.db-wal
+*.log
+audit-export.jsonl
+
+# 签名与证书（绝不能提交）
+*.pfx
+*.p12
+*.pvk
+*.cer
+*.pem
+*.key

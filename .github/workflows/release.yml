@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号（例如 1.0.1）'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = if ('${{ inputs.version }}') { '${{ inputs.version }}' } else { '${{ github.ref_name }}' }
+          $v = $v.TrimStart('v')
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Test
+        run: dotnet test tests/McpWorkbench.Tests/McpWorkbench.Tests.csproj -c Release --nologo
+
+      - name: Publish artifacts (MSI, portable, update package, manifest)
+        shell: pwsh
+        env:
+          SIGNING_PFX_BASE64: ${{ secrets.SIGNING_PFX_BASE64 }}
+          SIGNING_PFX_PASSWORD: ${{ secrets.SIGNING_PFX_PASSWORD }}
+        run: |
+          $publishArgs = @(
+            '-NoProfile', '-ExecutionPolicy', 'Bypass',
+            '-File', 'scripts\publish.ps1',
+            '-Version', '${{ steps.ver.outputs.version }}',
+            '-UpdateBaseUrl', 'https://github.com/${{ github.repository }}/releases/latest/download',
+            '-AboutUrl', 'https://github.com/${{ github.repository }}'
+          )
+          if ($env:SIGNING_PFX_BASE64) {
+            $pfx = Join-Path $env:RUNNER_TEMP 'mcpworkbench-signing.pfx'
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_PFX_BASE64))
+            $publishArgs += @('-CertPfx', $pfx)
+            if ($env:SIGNING_PFX_PASSWORD) {
+              # publish.ps1 会从环境变量读取证书口令，避免出现在命令行
+              $env:MCPWB_PFX_PASSWORD = $env:SIGNING_PFX_PASSWORD
+            }
+          } else {
+            Write-Warning '未配置 SIGNING_PFX_BASE64，本次发布产物将不带代码签名。'
+          }
+          & powershell @publishArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            publish/McpWorkbenchSetup.msi
+            publish/McpWorkbench-*-win-x64.zip
+            publish/McpWorkbench.exe
+            publish/mcpwb-bridge.exe
+            publish/updates.json
+            publish/SHA256SUMS.txt
